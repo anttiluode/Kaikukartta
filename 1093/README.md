@@ -1,0 +1,9 @@
+# 1093 · The eighth listener
+
+Open index.html or run node build.js to regenerate it. sula.js is the unchanged Sula II solver from 1090. No external dependencies.
+
+The seven listeners are fixed at intervals of eight inner units. H is an additional passive receiver at one of 41 stops in a selected gap. The comparison replays 33 arrivals from D, starting at inner time 80 and separated by 16, with propagation delay given by the inner coordinate distance to H. Each position is a separate stationary trial. H does not trigger broadcasts. The time series is precomputed for the same three feedback settings as 1092.
+
+The measured clock intervals in the original use the Sula solver's accumulated age interpolated on its four-tick output grid. The alternative adds the integral of the original local rate multiplied by 0.5 cos(2π(t−208)/96) sin²(nπu), with phase sampled at the midpoint of each four-tick bin and rate at its right edge. Here u is fraction of the gap and n is 1, 2 or 4. We also scale the length element by the same total factor as local time, preserving signal travel. This changes geometry without requiring the alternative to obey Sula's field equation. The original listeners lie at exact nodes. build.js checks every tested node and that all baseline intervals are positive.
+
+We score each alternative separately against the original using RMS difference divided by baseline RMS. The compromise maximizes the lowest of the three scores. For D–E at medium feedback, halfway gives about 34% for n=1 but zero for n=2 and n=4. At 67.5%, the worst score is about 22.3%. These figures describe the candidate waveforms in this numerical simulation, not classification accuracy. No sensor noise is added. The placement search knows the three proposed alternatives. It is not a universal optimum.

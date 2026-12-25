@@ -1,0 +1,129 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Väli · How far is a neighbour?</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1260px;padding:0 3vw 60px;background:#0a111a;color:#ecf0ea;font:16px/1.5 system-ui,sans-serif;--a:#9eead6;--b:#ffbd83;--l:#2a3a4b}
+header,.row,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:18px 0;border-bottom:1px solid var(--l);font:13px monospace;letter-spacing:2px;color:var(--a)}
+h1,h2{font:normal clamp(35px,4.7vw,62px)/1.07 Georgia;letter-spacing:-.03em;margin:24px 0 10px}h2{font-size:30px;margin:10px 0}h3{margin:0 0 6px;font-size:19px}p{color:#b4c6d3;margin:8px 0 16px}button,select{font:inherit;border:1px solid #3b5064;background:#162434;color:inherit;padding:9px 13px;border-radius:8px;cursor:pointer}button:hover,select:hover{border-color:var(--a)}button[aria-pressed=true],#play{background:var(--a);color:#082328}nav{justify-content:start;gap:7px;margin:19px 0 12px}.controls{justify-content:start;font-size:14px;margin:10px 0}label{color:#bdd0db}select{max-width:100%;margin-left:4px}small,.small{font-size:13px;color:#a6bbc9}b{color:var(--a)}em{color:var(--b);font-style:normal}
+article,.split{display:grid;grid-template-columns:1.75fr 1fr;gap:14px}section,aside{border:1px solid var(--l);border-radius:16px;background:#101e2c;padding:22px;min-width:0}section{display:flex;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 50% 38%,#142c3c,#0d1825 77%);padding:16px}canvas{width:100%;display:block}#world{cursor:crosshair;touch-action:pan-y}.tag{color:var(--a);font:12px monospace;letter-spacing:2px}.value{font:30px monospace;color:#f8eadd}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.metrics div{border-top:1px solid #334656;padding-top:10px}.metrics span{display:block}.slider{display:flex;align-items:center;gap:14px;margin:12px 0 4px}input{width:100%;accent-color:var(--a);min-width:0;cursor:pointer}output{font:14px monospace;white-space:nowrap}#play{min-width:82px}.split{grid-template-columns:1fr 1fr;margin:14px 0}summary{cursor:pointer;color:var(--a);padding:16px 0}details p{max-width:90ch}table{width:100%;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;border-bottom:1px solid var(--l);padding:6px}th:first-child,td:first-child{text-align:left}#caption{margin:8px 0}#note{margin-bottom:0}footer{margin-top:20px;font-size:13px;color:#90abba}
+@media(max-width:850px){article,.split{grid-template-columns:1fr}nav button{flex:1;font-size:14px;padding:10px 5px}header{font-size:11px}aside{padding:17px}section{padding:8px}select{font-size:14px}.controls{gap:6px}.row{gap:4px}}
+</style>
+<main><header><span>VÄLI &nbsp; / &nbsp; DOCSHOUSE 1091</span><span>KAiKU × SULA II</span></header>
+<h1>How far is a neighbour?</h1>
+<p id="intro"></p>
+<nav><button id="net" onclick="switchTo(0)">01 &nbsp; A world without coordinates</button><button id="sula" onclick="switchTo(1)">02 &nbsp; Seven clocks inside Sula</button></nav>
+<div class="controls" id="settings"></div>
+<article><section>
+<div class="row"><small id="legend"></small><small id="hint"></small></div>
+<canvas id="world" width="1440" height="860" aria-label="Interactive network or clock field"></canvas>
+<div class="slider"><button id="play" onclick="play()">Play</button><input id="time" type="range" min="0" aria-label="Time"><output id="tick"></output></div>
+</section>
+<aside><div class="tag" id="eyebrow"></div><h2 id="heading"></h2><p id="desc"></p><div id="metrics" class="metrics"></div>
+<div class="row"><strong id="plotLabel"></strong></div>
+<canvas width="720" height="320" id="plot"></canvas>
+<div class="small" id="caption"></div></aside></article>
+<div class="split"><aside id="left"></aside><aside id="right"></aside></div>
+<aside id="dim"></aside>
+<details><summary>What the observers know and what we supplied</summary>
+<p>In the network, each oscillator has a phase, a natural pace, a local clock and four neighbours. The clock diffuses across links, slows with disagreement and recovers toward one. This is a new graph rule inspired by Sula. Each proposed exchange draws two links globally. It preserves all degrees and rejects disconnections. Long-term matching favours similar smoothed phase speeds. Short-term matching favours agreement of phases over 16 ticks. Random matching ignores both. No coordinates enter these rules. Matching on one speed deliberately gives the system a scalar preference.</p>
+<p>The final network is arranged in two dimensions for display only. Earlier frames use those same positions. Pulses cross one link per tick. The graph distance is the earliest arrival time, computed by breadth-first search. The displayed node clock estimate assumes the rate stays fixed during a round trip. A change of observer changes the scale of that estimate. The pale reference in the growth plot is an average over the initial network.</p>
+<p>In the second experiment the underlying line is supplied by Sula II. Seven stationary listeners on that line send and immediately reflect ideal test pulses. Each observer divides its own elapsed time by two. They have no shared clock and never see the ruler. We match their measurements at a common reflection time using the simulator. The actual instantaneous length is the integral of the clock field along the line. It need not agree with an echo spanning several moments.</p>
+<p>These are precomputed deterministic experiments. The village inherits the first recorded echo distances unchanged. No learning or evolution is implied by that comparison. The clocks and geometry follow the existing dissipative toy equations. The results describe these models only.</p>
+</details><footer>Offline experiment · 128 oscillators · 3 seeds · 3 Sula II histories</footer></main>
+<script>
+const data=DATA_JSON;
+const $=id=>document.getElementById(id),mint='#9eead6',gold='#ffbd83',dim='#97afc2',white='#eff6fa',grid='#32475b';
+const names=['Long-term rhythm','16-tick phase','Random exchange','Fixed links'];
+let mode=0,kind=0,seed=2,node=0,feedback=1,who=3,target=6,timer=null,points=[];
+function ctx(id){let c=$(id).getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,900,520);return c}
+function path(c,p,col,width=1){c.beginPath();for(let [x,y] of p)c.lineTo(x,y);c.lineWidth=width;c.strokeStyle=col;c.stroke()}
+function circ(c,x,y,r,col){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=col;c.fill()}
+function text(c,x,y,t,col=dim,size=14,align='center'){c.fillStyle=col;c.font=size+'px system-ui';c.textAlign=align;c.fillText(t,x,y)}
+const fmt=n=>n.toFixed(2);
+function metrics(rows){$('metrics').innerHTML=rows.map(([a,b])=>'<div><small>'+a+'</small><span class="value">'+b+'</span></div>').join('')}
+function select(id,label,opts,v){return '<label>'+label+' <select id="'+id+'">'+opts.map((a,i)=>'<option value="'+i+'" '+(i===v?'selected':'')+'>'+a+'</option>').join('')+'</select></label>'}
+function plot(lines,top,end,marker){
+ let c=ctx('plot');for(let j=0;j<=2;j++){let y=131-56*j;path(c,[[36,y],[347,y]],grid);text(c,31,y+4,String(+(top*j/2).toFixed(1)),dim,12,'right')}
+ for(let [a,color] of lines)path(c,a.map((v,i)=>[36+311*i/(a.length-1),131-112*v/top]),color,2);
+ if(marker!=null){let x=36+311*marker;path(c,[[x,15],[x,131]],white)}
+ text(c,36,151,mode?'48':'1',dim,12);text(c,346,151,end,dim,12,'right')
+}
+function graph(t){
+ let g=data.graphs[seed][kind],f=g.frames[t],initial=g.frames[0],adj=g.xy.map(()=>[]),d=adj.map(()=>-1),q=[node];d[node]=0;
+ for(let [a,b] of f.edges){adj[a].push(b);adj[b].push(a)}
+ for(let i of q)for(let j of adj[i])if(d[j]<0){d[j]=d[i]+1;q.push(j)}
+ let c=ctx('world');points=g.xy.map(([x,y])=>[35+650*x,26+370*y]);
+ for(let [i,j] of f.edges)if(i!==node&&j!==node)path(c,[points[i],points[j]],'#6c9eb142',1.2)
+ for(let j of adj[node])path(c,[points[node],points[j]],gold,2.4)
+ for(let i of q.slice().reverse()){
+ let [x,y]=points[i],prime=i===node,r=prime?11:5,co=d[i]===1||prime?gold:d[i]===2?mint:'#82b0c9';
+ circ(c,x,y,r+3,'#0b1722');circ(c,x,y,r,co);path(c,[[x,y],[x+r*Math.cos(f.phase[i]),y+r*Math.sin(f.phase[i])]],'#122436',1.8)
+ }
+ let [x,y]=points[node];text(c,x,y-16,'#'+node,gold,15);
+ $('legend').innerHTML='<em>● Selected + 1 hop</em> &nbsp; <b>● 2 hops</b> &nbsp; ● Farther away';$('hint').textContent='Select any oscillator';
+ $('tick').textContent='Tick '+t*32;$('eyebrow').textContent='LISTENER '+node+' / 128 NODES';$('heading').textContent='Four links, changing reach';
+ $('desc').textContent='From this listener, '+d.filter(n=>n<=3).length+' nodes including itself are within three hops. The farthest is '+Math.max(...d)+' hops away.';
+ metrics([['Mean hops, all pairs',fmt(f.path)],['Initial mean',fmt(initial.path)],['Local clock rate',fmt(f.rate[node])],['Farthest echo ÷ 2',fmt(f.rate[node]*Math.max(...d))]]);
+ $('plotLabel').textContent='Nodes reached by hop count';
+ plot([[initial.size,dim],[f.size,mint],[f.size.map((_,k)=>d.filter(n=>n<=k+1).length),gold]],128,'12 hops');
+ $('caption').innerHTML='<em>Selected listener</em> · <b>Current mean</b> · Initial mean in grey. Each reach count includes the source.';
+ $('left').innerHTML='<h3>Same starting graph, different rules</h3><p>Mean hops between distinct nodes for this seed. Each rule keeps four links per node.</p><table><tr><th>Rule</th><th>Now</th><th>Final</th></tr>'+data.graphs[seed].map((r,i)=>'<tr><td>'+(kind===i?'<b>'+names[i]+'</b>':names[i])+'</td><td>'+fmt(r.frames[t].path)+'</td><td>'+fmt(r.frames[12].path)+'</td></tr>').join('')+'</table>';
+ $('right').innerHTML='<h3>Does this make a spatial dimension?</h3><p>Matching tempo stretches paths, but four sizes cannot establish a stable dimension. The dots are arranged after the run. Only links matter.</p><table><tr><th>Nodes</th><th>Start</th><th>Tempo · final</th></tr>'+[64,128,256,512].map(n=>{let a=data.scale.filter(r=>r[0]===n);return '<tr><td>'+n+'</td>'+[2,3].map(k=>'<td>'+fmt(a.reduce((s,r)=>s+r[k],0)/a.length)+'</td>').join('')+'</tr>'}).join('')+'</table><small>Mean over three seeds at tick 384.</small>'
+}
+</script>
+<script>
+function echoes(t){
+ let rows=data.echo[feedback].rows,r=rows[t],a=who,b=target,c=ctx('world'),letter=i=>'ABCDEFG'[i],span=s=>Math.abs(s.x[b]-s.x[a]),A=r.echo[a][b],B=r.echo[b][a];
+ $('tick').textContent='t = '+r.t;$('legend').innerHTML='<b>● Sender</b> &nbsp; <em>● Reflector</em> &nbsp; ● Other listeners';$('hint').textContent='Select a sender';
+ text(c,26,30,'01   LOCAL CLOCK RATES',dim,15,'left');
+ let wave=r.field.map((v,i)=>[30+3.3*i,174-110*v]);
+ for(let [x,y] of wave)path(c,[[x,174],[x,y]],'#9eead623',3.3);
+ path(c,wave,mint,2.4);path(c,[[30,174],[690,174]],grid);
+ points=r.v.map((v,i)=>[360+88*(i-3),174-110*v]);
+ points.forEach(([x,y],i)=>{let color=i===a?mint:i===b?gold:white;circ(c,x,y,10,'#0b1722');circ(c,x,y,6,color);text(c,x,y-17,letter(i),color,16);text(c,x,199,fmt(r.v[i]),color,14)});
+ text(c,26,239,'02   THREE RULERS FOR THE SAME PAIR',dim,15,'left');
+ let upper=Math.max(1,...rows.flatMap(s=>[s.echo[a][b],s.echo[b][a],span(s)]));
+ let bars=[[letter(a)+' sends',A,mint],[letter(b)+' sends',B,gold],['Actual span',span(r),white]];
+ bars.forEach(([label,v,col],i)=>{let y=278+53*i;text(c,24,y+5,label,col,16,'left');path(c,[[145,y],[610,y]],grid,6);let x=145+465*v/upper;path(c,[[145,y],[x,y]],col,6);circ(c,x,y,6,col);text(c,684,y+6,fmt(v),col,18,'right')});
+ $('eyebrow').textContent='ECHO PAIR / '+letter(a)+' ↔ '+letter(b);
+ $('heading').textContent='Whose distance?';
+ $('desc').textContent='Each listener sends a pulse and counts its own ticks until the reply. The simulator also measures the space between them at the instant of reflection.';
+ metrics([['Echo from '+letter(a),fmt(A)],['Echo from '+letter(b),fmt(B)],['Actual span',fmt(span(r))],['Inherited from '+letter(a),fmt(rows[0].echo[a][b])]]);
+ $('plotLabel').textContent='Distance over time';
+ plot([[rows.map(s=>s.echo[a][b]),mint],[rows.map(s=>s.echo[b][a]),gold],[rows.map(span),white]],Math.ceil(upper),'800 ticks',t/94);
+ $('caption').innerHTML='<b>'+letter(a)+' sends</b> · <em>'+letter(b)+' sends</em> · Actual span in white. The vertical line marks the selected time.';
+ $('left').innerHTML='<h3>What would the child inherit?</h3><p>At time 48, '+letter(a)+' measured '+fmt(rows[0].echo[a][b])+' by echo. A child repeating the measurement here gets <b>'+fmt(A)+'</b>. The addresses never moved.</p><p>Rate changes affect the ruler and the clock used to time the reply. A single echo cannot tell the child how much each contributed.</p>';
+ $('right').innerHTML='<h3>Change the feedback</h3><p>Actual span for this pair in three runs. Stronger feedback lets field energy slow the clocks more.</p><table><tr><th>Feedback</th><th>t = 48</th><th>Now</th><th>t = 800</th></tr>'+data.echo.map(o=>'<tr><td>'+o.g+'</td>'+[0,t,94].map(k=>'<td>'+fmt(span(o.rows[k]))+'</td>').join('')+'</tr>').join('')+'</table>'
+}
+function draw(){
+ const t=+$('time').value;(mode?echoes:graph)(t);
+ if(mode){
+ const r=data.echo[feedback].rows[t];
+ $('dim').innerHTML='<h3>Can the village agree on one distance?</h3><p>All 21 pairs exchanged pulses. Cells show half the round trip in the row sender’s ticks. Compare cells across the diagonal.</p><div style="overflow:auto"><table><tr><th>From / to</th>'+Array.from('ABCDEFG',a=>'<th>'+a+'</th>').join('')+'</tr>'+r.echo.map((row,i)=>'<tr><th>'+'ABCDEFG'[i]+'</th>'+row.map((v,j)=>'<td style="color:'+(i===who&&j===target?mint:i===target&&j===who?gold:white)+'">'+(i===j?'–':fmt(v))+'</td>').join('')+'</tr>').join('')+'</table></div>'
+ }else{
+ const f=data.graphs[seed][kind].frames[t];
+ $('dim').innerHTML='<h3>How many dimensions would the listener report?</h3><p>If the number of reachable nodes grows like radius to the power d, doubling the radius multiplies the count by 2ᵈ. Compare the estimates at different scales. A finite network runs out of new nodes, pushing the estimate down.</p><table><tr><th>Radius, hops</th><th>Mean count</th><th>Doubled radius</th><th>Estimated d</th></tr>'+[1,2,3,4,5,6].map(k=>{const x=f.size[k-1],y=f.size[2*k-1];return '<tr><td>'+k+' → '+(2*k)+'</td><td>'+fmt(x)+'</td><td>'+fmt(y)+'</td><td>'+fmt(Math.log2(y/x))+'</td></tr>'}).join('')+'</table><small>Computed from the mean reach across all nodes. A value near 2 at one scale is insufficient evidence of a plane.</small>'
+ }
+}
+function controls(){
+ let letters='ABCDEFG'.split('');
+ $('settings').innerHTML=mode?select('power','Feedback',['Off · 0','Medium · .005','Strong · .02'],feedback)+select('sender','Sender',letters,who)+select('other','Reflector',letters,target):select('rule','Link rule',names,kind)+select('start','Seed',['05','17','29'],seed)+select('pick','Listener',Array.from({length:128},(_,i)=>'#'+i),node);
+ $('settings').onchange=e=>{let v=+e.target.value;
+ switch(e.target.id){case 'rule':kind=v;break;case 'start':seed=v;break;case 'pick':node=v;break;case 'power':feedback=v;break;case 'sender':if(v===target)target=who;who=v;break;case 'other':if(v===who)who=target;target=v;break}controls();draw()}
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+function switchTo(i){
+ stop();mode=i;$('net').setAttribute('aria-pressed',!i);$('sula').setAttribute('aria-pressed',!!i);
+ $('intro').textContent=i?'Seven listeners stay at fixed addresses. Their clocks and the space between them change together.':'128 oscillators start with four links each. Watch how the number of steps between distant nodes changes when they remember each other’s rhythms.';
+ $('time').max=i?94:12;$('time').value=i?20:12;controls();draw()
+}
+function play(){
+ if(timer){stop();return}
+ let t=$('time');if(+t.value>=+t.max)t.value=0;draw();$('play').textContent='Pause';
+ timer=setInterval(()=>{t.value=+t.value+1;draw();if(+t.value>=+t.max)stop()},mode?220:850)
+}
+$('time').oninput=()=>{stop();draw()};
+$('world').onclick=e=>{let r=$('world').getBoundingClientRect(),x=(e.clientX-r.left)*720/r.width,y=(e.clientY-r.top)*430/r.height;
+ let ds=points.map(([a,b])=>Math.hypot(x-a,y-b)),d=Math.min(...ds);if(d>25)return;let n=ds.indexOf(d);
+ if(mode){if(n===target)target=who;who=n}else node=n;controls();draw()};
+switchTo(0)
+</script></html>

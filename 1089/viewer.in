@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perintö II · The listening village</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e6eeef;background:#09131d;font:16px/1.5 system-ui,sans-serif;--mint:#83e4ce;--gold:#ffbf78;--line:#294253}
+main{width:min(1200px,94%);margin:0 auto 60px}header,.bar,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:21px 0;border-bottom:1px solid var(--line);font-size:13px;letter-spacing:2px;color:var(--mint)}select,button{font:inherit;background:#142737;color:inherit;border:1px solid #335064;border-radius:8px;padding:9px 14px;cursor:pointer}select{font-size:14px;letter-spacing:0}button:hover{border-color:var(--mint)}button[aria-pressed=true]{color:#10202a;background:var(--mint);border-color:transparent}h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.08}h1{font-size:clamp(38px,5.6vw,72px);letter-spacing:-.04em;margin:28px 0 12px}h2{font-size:clamp(27px,3vw,39px);margin:12px 0}p{color:#b7cbd4;margin:8px 0 16px}nav{justify-content:start;margin:24px 0 14px}nav button{flex:1}article{display:grid;grid-template-columns:1.45fr 1fr;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:#102131}
+.scene{background:radial-gradient(ellipse at 50% 40%,#1d4353,#0d1d2c 73%);display:flex;flex-direction:column;justify-content:center;position:relative}.panel{padding:clamp(18px,3vw,36px)}svg{width:100%;display:block}small,.tag{font-size:12px;color:#a6bbc9}.tag{text-transform:uppercase;letter-spacing:2px;font-weight:600;color:var(--mint)}b{color:var(--mint)}em{color:var(--gold);font-style:normal}.legend{padding:0 6% 20px;display:flex;justify-content:space-between;font-size:13px}
+input{width:100%;accent-color:var(--gold);cursor:pointer}label{font-weight:600}.measure{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}.box{padding:13px;border:1px solid #385063;border-radius:10px;background:#0a1a28}.num{font:clamp(20px,3vw,32px) monospace;display:block;margin:6px 0}.row{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:16px}.card{padding:23px;background:#102131;border:1px solid var(--line);border-radius:15px}h3{margin:0;font-size:19px}details{margin-top:22px;border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer;color:var(--mint)}details p{max-width:84ch}footer{font-size:13px;color:#8da6b6}a{color:var(--mint)}
+@media(max-width:780px){article,.row{grid-template-columns:1fr}nav{gap:5px}nav button{font-size:13px;padding:10px 4px}header{font-size:11px;letter-spacing:1px}.panel,.card{padding:18px}.scene{min-height:290px}}
+</style>
+<main><header><span>PERINTÖ &nbsp; II &nbsp; / &nbsp; DOCSHOUSE 1089</span><select id="run" aria-label="Noise realization"><option value="0">Recording 01</option><option value="1">Recording 02</option><option value="2">Recording 03</option></select></header>
+<h1>The listening village</h1>
+<p>Seven listeners share a map. Can one child discover how much room lies beyond it?</p>
+<nav><button onclick="go(0)">01 &nbsp; Draw the map</button><button onclick="go(1)">02 &nbsp; Hear half a room</button><button onclick="go(2)">03 &nbsp; Lift one ear</button></nav>
+<article><div class="scene"><svg viewBox="0 0 620 460" id="room" role="img" aria-label="Cutaway of a room showing six listeners on a plane and one child at adjustable height"></svg>
+<div class="legend"><span><b>●</b> Village at 50%</span><span><em>●</em> Child</span><span>Actual height 1.00</span></div></div>
+<div class="panel"><div class="tag" id="tag"></div><h2 id="title"></h2><p id="story"></p>
+<div class="bar"><label for="height">Child’s height</label><em id="pct"></em></div>
+<input type="range" min="0" max="6" step="1" value="0" id="height"><div class="bar"><small>Midplane</small><small>Ceiling</small></div>
+<div id="sketch" style="margin-top:12px"></div><div class="measure" id="scores"></div><p id="result" aria-live="polite"></p><button id="next"></button></div></article>
+<div class="row"><div class="card"><h3 id="chartTitle"></h3><p id="caption"></p><svg id="chart" viewBox="0 0 560 220" role="img" aria-label="Plot of fitted errors or estimated distances"></svg><small id="foot"></small></div>
+<div class="card"><h3>The inherited map</h3><p>Low notes give the village 21 pairwise distances. The child keeps them throughout the climb.</p><svg id="map" viewBox="0 0 390 176" role="img" aria-label="Map reconstructed from low notes, aligned to the real positions"></svg><small id="accuracy"></small></div></div>
+<details><summary>How the experiment works &nbsp; · &nbsp; What can the village really know?</summary>
+<p>The room is a layer between reflecting planes, infinite sideways. The drawing cuts out a small part. Height is measured in sound travel time at unit speed. The room drawing shows the experimenter’s view. The village sketch uses the actual child height for illustration. Up and down are mirror solutions. Every listener receives a scalar signal at each pitch. We simulate 4,096 noisy snapshots per pitch, with independent Gaussian wave modes carrying equal power. The three recordings use different random seeds.</p>
+<p>The first 13 pitches are below the first vertical resonance. Their correlations give horizontal distances using the flat-wave Bessel curve. The map uses classical multidimensional scaling, aligned to the true orientation for display. A whole family of room heights agrees at these low pitches.</p>
+<p>At normalized pitch f, modes with n ≤ fH can propagate in a room of height H. Mode n has amplitude proportional to cos(nπz/H). At mid-height all odd modes vanish. The even ones sound exactly like modes in a half-height room heard from the floor. The two explanations have identical predictions. Choosing the shorter room is a convention, not a discovery.</p>
+<p>After the move we retain the original 21 pair curves and add six involving the child. We fit 51 heights and unknown listener depths. The fitter never sees the slider value. Lower root mean square error means a closer match. The movement introduces a new view of the same horizontal map. Noise is redrawn at each new stop. The low-pitch map is reused.</p>
+<p>The inference assumes a known speed, reflecting boundaries, calibrated noise and a specified distribution of wave power. A suitably constructed flat world with several wave families could reproduce the original recording. The experiment compares room models within those assumptions. It does not prove a unique physical geometry.</p></details>
+<footer><span>PERINTÖ II &nbsp; / &nbsp; Kaiku village experiment</span><span>Offline · 3 recordings · 7 listening heights</span></footer></main>
+<script>
+const runs=MEASUREMENTS;
+const $=id=>document.getElementById(id), gold='#ffc078',mint='#84e7cf',ash='#a6becb';
+let stage=1,idx=0;
+const line=(x,y,a,b,c,w=1,d='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+d+'"/>';
+const txt=(x,y,s,c=ash,a='middle')=>'<text x="'+x+'" y="'+y+'" fill="'+c+'" font-size="14" font-family="system-ui" text-anchor="'+a+'">'+s+'</text>';
+const dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+function scene(d,h){
+ const pt=(x,y,z)=>[300+245*x-230*y,288+70*x+84*y-232*z];
+ const floor=z=>[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>pt(x,y,z));
+ const poly=(ps,f,c)=>'<polygon points="'+ps.join(' ')+'" fill="'+f+'" stroke="'+c+'"/>';
+ const seg=(p,q,c,w,dash)=>line(...p,...q,c,w,dash);
+ const A=floor(0),B=floor(1);
+ let s=poly(A,'#0c2131','#466477')+poly([A[0],A[1],B[1],B[0]],'#3a697735','#558499')+poly([A[0],A[3],B[3],B[0]],'#305b7044','#558499');
+ for(let n=0;n<=10;n++){
+ let a=n/10; s+=seg(pt(a,0,0),pt(a,1,0),'#224253')+seg(pt(0,a,0),pt(1,a,0),'#224253');
+ for(let v of [1,0])s+=seg(pt(0,0,a),pt(v,1-v,a),'#40637966')
+ }
+ s+=poly(B,'#6dbfcb08','#7da7b7')+seg(A[2],B[2],'#80a2af66',1,'4 5');
+ if(stage===1)s+=poly([...floor(.5).slice(1,3),B[2],B[1]],'#7ce6ce17','#80dec766');
+ s+=poly(floor(.5),'#4ec4b32b',mint);
+ for(let a=0;a<=5;a++)s+=seg(pt(a/5,0,.5),pt(a/5,1,.5),'#80dec73a')+seg(pt(0,a/5,.5),pt(1,a/5,.5),'#80dec73a');
+ const P=d.points.map(([x,y])=>pt(x,y,.5)),Q=pt(...d.points[6],h);
+ for(let i=0;i<6;i++)s+=seg(P[i],Q,h>.5?'#ffc07888':'#80dec788',1,'4 5');
+ s+=seg(P[6],pt(...d.points[6],1),gold,1.3,'4 5');
+ if(h>.5)s+=seg(P[6],Q,gold,2)+dot(...P[6],4,gold);
+ for(let j of [1,0,2,3,5,4,6]){
+ let [x,y]=j===6?Q:P[j],c=j===6?gold:mint;
+ s+='<g transform="translate('+x+' '+y+')"><ellipse rx="20" ry="6" fill="#04101677"/><ellipse rx="20" ry="7" stroke="'+c+'" fill="none" opacity=".55"/><path d="M-12 -3 V-14 A12 12 0 0 1 12 -14 V-3 Q0 4 -12 -3" fill="'+c+'"/>'+dot(-4,-13,2.1,'#153248')+dot(4,-13,2.1,'#153248')+'<path d="M-16 -23 Q-21 -15 -16 -9 M16 -23 Q21 -15 16 -9" fill="none" stroke="'+c+'" stroke-width="2"/></g>'
+ }
+ s+=line(567,126,567,358,ash)+txt(580,131,'1.0',ash,'start')+txt(580,248,'0.5',mint,'start')+txt(580,363,'0.0',ash,'start');
+ for(let i=0;i<=10;i++)s+=line(561,126+i*23.2,573,126+i*23.2,ash);
+ s+=line(550,358-232*h,575,358-232*h,gold,3);
+ $('room').innerHTML=s
+}
+</script>
+<script>
+function map(d){
+ let s='',p=d.aligned.map(([x,y])=>[30+x*330,8+y*180]);
+ for(let i=0;i<7;i++)for(let j=i+1;j<7;j++)s+=line(...p[i],...p[j],'#39576a');
+ p.forEach(([x,y],i)=>{s+=dot(x,y,8,i===6?gold:mint)+txt(x+14,y+4,i===6?'Child':String(i+1),ash,'start')});
+ $('map').innerHTML=s;$('accuracy').textContent='Median distance error: '+d.maperr.toFixed(2)+'% · orientation aligned for display.'
+}
+function chart(d){
+ let s='',y=d.errors[idx],v=stage?Math.max(...y)*1.06:1.2;
+ const X=a=>46+490*(a-(stage ? .25 : 0))/(stage?1.25:1.2),Y=a=>180-156*a/v;
+ for(let i=0;i<5;i++){let val=v*i/4;s+=line(46,Y(val),536,Y(val),'#304b5e')+txt(39,Y(val)+4,val.toFixed(stage?3:1),ash,'end')}
+ for(let a of stage?[.25,.5,.75,1,1.25,1.5]:[0,.3,.6,.9,1.2])s+=txt(X(a),205,a.toFixed(2));
+ if(stage){
+ s+='<polyline stroke="'+mint+'" stroke-width="2" fill="none" points="'+y.map((a,i)=>[X(d.heights[i]),Y(a)].join(',')).join(' ')+'"/>';
+ for(let k of [10,30]){let x=X(d.heights[k]);s+=line(x,30,x,180,gold,1,'4 4')+dot(x,Y(y[k]),5,gold)+txt(x,17,k===10?'Half':'Full',gold)}
+ }else{
+ s+=line(X(0),Y(0),X(1.2),Y(1.2),gold,1.5);
+ d.true.forEach((v,i)=>s+=dot(X(v),Y(d.distances[i]),4,mint))
+ }
+ $('chart').innerHTML=s;
+ $('chartTitle').textContent=stage?'Which height fits the recordings?':'Can listening measure distance?';
+ $('caption').textContent=stage?'Each point fits the best listener positions for one proposed room height. Lower error means a closer match.':'Each dot is one pair. The diagonal marks perfect agreement.';
+ $('foot').textContent=stage?'Horizontal: room height in travel-time units. Vertical: RMS error.':'Horizontal: true distance. Vertical: distance inferred from sound.'
+}
+function render(){
+ let d=runs[+$('run').value],h=d.levels[idx],e=d.errors[idx];
+ $('height').value=idx;$('pct').textContent=Math.round(100*h)+'%';$('height').setAttribute('aria-valuetext',$('pct').textContent);
+ document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',i===stage));
+ $('tag').textContent=['First generation · low notes','First generation · full range','Second generation · one new view'][stage];
+ $('title').textContent=['A map without coordinates','Two rooms sound identical','One child moves'][stage];
+ $('story').textContent=['The listeners compare low notes. They can estimate how far apart they are, but the sound gives them no reason to draw a ceiling.','The village hears higher notes. At the middle of the room, every odd vertical mode is silent. The listeners could be on the floor of a room half as tall.','Six ears stay at the middle. One climbs, carrying the old map. The child compares what it hears with each of the six listeners below.'][stage];
+ let box=(a,b)=>'<div class="box"><small>'+a+'</small><span class="num">'+b+'</span></div>';
+ $('scores').innerHTML=stage?box('Half room · error',e[10].toFixed(4))+box('Full room · error',e[30].toFixed(4)):box('Pairs measured','21')+box('Map error',d.maperr.toFixed(2)+'%');
+ $('result').innerHTML=stage===0?'The village can pass down <b>21 distances</b>. Its height is still unknown.':stage===1?'<b>Exact tie.</b> The village draws the smaller room. Even a perfect recording could not settle this here.':'Best fit: <b>'+d.best[idx].toFixed(2)+' high</b>. '+(idx===1?'The gap is small. Try a higher stop.':'The new comparison favors the full room. The inherited distances still work.');
+ $('next').textContent=['Hear the higher notes →','Lift the child 5% →',idx<6?'Climb to the next stop →':'Start again ↺'][stage];
+ let base=stage===1?42:78;
+ $('sketch').innerHTML='<svg viewBox="0 0 380 92" role="img" aria-label="Village model of room height">'+
+ line(6,42,110,42,mint,2)+[17,36,55,74,93].map(x=>dot(x,38,4,mint)).join('')+
+ (stage?line(6,6,110,6,ash)+line(6,6,6,base,ash)+line(110,6,110,base,ash)+line(6,base,110,base,ash):'')+
+ dot(63,stage===2?78-72*h:38,5,gold)+txt(130,24,'Village drawing',mint,'start')+
+ txt(130,46,['No known ceiling','Height 0.50 if we choose half','Height 1.00 after the move'][stage],ash,'start')+
+ txt(130,69,stage===2?'Up and down sound alike.':stage?'The floor is their map.':'Only distances are known.',ash,'start')+'</svg>';
+ scene(d,h);map(d);chart(d)
+}
+function go(s){stage=s;idx=s===2?1:0;render()}
+$('height').oninput=()=>{idx=+$('height').value;stage=idx?2:1;render()};
+$('next').onclick=()=>{if(stage===2&&idx<6){idx++;render()}else go((stage+1)%3)};
+$('run').onchange=render;render()
+</script></html>
