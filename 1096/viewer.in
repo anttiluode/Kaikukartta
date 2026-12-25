@@ -1,0 +1,71 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Kohtaaminen · The encounter</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:32px 5%;max-width:1120px;background:#0b161f;color:#edece2;font:17px/1.55 system-ui}header,small{font:13px monospace;letter-spacing:1px;color:#a6c5cc}header{border-bottom:1px solid #37505e;padding-bottom:15px}h1,h2{font:normal clamp(38px,7vw,80px)/1.08 Georgia;margin:28px 0 15px}h2{font-size:34px;margin-top:45px}p{max-width:750px}article{border:1px solid #304755;border-radius:20px;padding:clamp(12px,2.4vw,25px);background:#12232e;margin:20px 0}section{display:flex;align-items:center;gap:9px;flex-wrap:wrap}button,select{background:#1d3542;color:inherit;font:inherit;border:1px solid #496675;border-radius:9px;padding:8px 13px;cursor:pointer;max-width:100%}button:hover,.on{background:#a6efd8;color:#09171d}b,strong{color:#91e6d1}em{color:#ffbc83;font-style:normal}canvas{display:block;width:100%;height:330px;margin:12px 0}#trace{height:180px}input{flex:1;min-width:55px;accent-color:#91e6d1}aside{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}aside b{display:block;font:clamp(23px,4vw,38px) Georgia}aside span{font-size:14px;color:#b1c6cb}table{width:100%;font:14px monospace;border-collapse:collapse;text-align:right}td,th{padding:10px 6px;border-bottom:1px solid #324954}td:first-child,th:first-child{text-align:left}summary{cursor:pointer;color:#ffbc83}details{margin:22px 0}footer{margin-top:42px}
+</style>
+<header>SISÄLTÄ &nbsp; II &nbsp; / &nbsp; THE ENCOUNTER</header>
+<h1>Kohtaaminen</h1>
+<p>Two walls share one field. Give the left wall a push. Can it discover the right wall by feeling the difference between its own two halves?</p>
+<article>
+<section id="choices"><button onclick="choose(4)">The echo</button><button onclick="choose(18)">Original field</button><button onclick="choose(19)">Two voices</button><button onclick="choose(21)">False echo</button></section>
+<p id="intro"></p>
+<small>SPACE ACROSS &nbsp; · &nbsp; TIME DOWN &nbsp; · &nbsp; CHANGE FROM THE INITIAL FIELD</small>
+<canvas id="map"></canvas>
+<section><button id="play">▶ Play</button><input id="time" type="range" min="0" max="474" aria-label="Replay time"><output id="now"></output></section>
+<canvas id="trace"></canvas>
+<section><b>A · left imbalance</b><em>B · right imbalance</em><small>LOG SCALE</small></section>
+<aside><span>B detects<b id="b"></b></span><span>A detects<b id="a"></b></span><span>A’s clock cycles<b id="ticks"></b></span></aside>
+<p id="story"></p>
+<details><summary>Reading the replay</summary><p>The colored image shows measured field changes, amplified with an inverse hyperbolic sine. Orange and teal mark opposite signs. The vertical guides locate the initial walls. The white line is the selected instant. The lower traces show absolute left–right imbalance from 10⁻¹² to 10⁻¹. A dotted line marks 10⁻⁶. Time labels are external diagnostics. The cycle count starts at A’s first width maximum. The full recording stays visible as you scrub.</p></details>
+</article>
+<h2>How far away is the quiet wall?</h2>
+<p>A’s breathing is its clock. A passing disturbance makes its left and right halves unequal. Count the breaths until the first imbalance above threshold. This calculation sees only A’s local width and imbalance histories.</p>
+<article><label>Test run &nbsp; <select id="trial"></select></label>
+<aside><span>Elapsed cycles<b id="count"></b></span><span>Field law only<b id="law"></b></span><span>Two anchors<b id="fit"></b></span></aside>
+<small>ESTIMATES IN INITIAL WALL WIDTHS</small><p><button id="reveal">Reveal separation</button> <strong id="answer"></strong></p>
+<p>The first estimate uses the isolated wall’s predicted period and the fastest propagation speed. The second learns the delay from two known gaps. Neither receives the other wall’s record.</p></article>
+<section><button id="cal">Two anchors</button><button id="raw">Field law only</button></section>
+<p id="score"></p>
+<div style="overflow:auto"><table><thead><tr><th>Run</th><th>Scale</th><th>True widths</th><th>Estimate</th><th>Error</th></tr></thead><tbody id="results"></tbody></table></div>
+<p>The two anchors span 18.63 and 43.47 widths. Tests 7 and 8 extend beyond both. The last four change the field scale. These are deterministic trial comparisons, not independent measurements of nature.</p>
+<h2>When a quiet wall is easier to find</h2>
+<p>At the same gap, an independently excited B can reach A in about half the time of a round trip. A reports 12.58 widths instead of 27.95. From this one arrival alone A cannot tell whether it heard a distant caller or a nearer reflection.</p>
+<p>Reverse the initial push and the quiet-wall estimate is the same to the displayed precision. Remove B altogether and A never crosses threshold. Leave both walls quiet and neither reports an arrival.</p>
+<h2>How much noise can it take?</h2>
+<p>Add independent Gaussian noise to the measured imbalance. Compare the first threshold crossing with a detector that requires more energy over 16 samples. Each uses its own two-anchor fit. Scores count estimates within 5% of the true gap.</p>
+<div style="overflow:auto"><table><thead><tr><th>Noise σ</th><th>First hit</th><th>16 samples</th><th>False alarms<br>first / 16</th></tr></thead><tbody id="noise"></tbody></table></div>
+<p>Each row uses 100 noise draws per test and 100 no-neighbor controls. The width clock stays clean. The longer detector also uses a higher threshold. Its improvement cannot be attributed to averaging alone.</p>
+<details><summary>The field and the ruler</summary><p>φₜₜ = φₓₓ + m²φ(1−φ²)[1 + 1.5α(1−φ²)]. The original has α = 0. For the reflective case α = 0.5 throughout the field. There is no imposed mirror or message relay. A kink and an antikink are prepared by relaxing a pair of opposite transitions. A localized initial velocity excites A.</p><p>Each wall has three internal landmarks at field values −½, 0 and +½. Order them by position. Width is the full span. Imbalance is the right half minus the left half, divided by width. The observer uses these local lengths sampled on the simulator grid. Reading them, remembering peaks and fitting a distance are external computations.</p></details>
+<details><summary>How the estimates work</summary><p>Let N count width-peak intervals from the first peak to the first imbalance above 10⁻⁶. We interpolate between adjacent peaks, requiring one later peak. The isolated wall calculation gives 3.4687 widths per small-amplitude period at characteristic speed. The first estimate is 3.4687(N + 0.75)/2. The 0.75 approximates the time from the initial contraction kick to the first maximum. A detectable signal trails the fastest possible front.</p><p>The fitted estimate is 1.54907 N + 2.19913 widths. It is specific to the launch, threshold and field family. All distances refer to initial separations. In the original field the peak return falls from 3.18 × 10⁻⁶ to 8.77 × 10⁻⁷ to 3.70 × 10⁻⁷ under refinement. In the modified field the three arrival times are 77.84, 77.60 and 77.60. A weak original echo cannot be ruled out.</p></details>
+<footer><small>KAIKUKARTTA · SISÄLTÄ II · 27 FIELD RUNS · OFFLINE REPLAY</small></footer>
+<script>
+const {rows,movies,noise,robust}=PAYLOAD;
+const $=id=>document.getElementById(id),f=x=>x.toFixed(2),test=rows.slice(2,14);
+let index=4,im,timer,cal=true;
+function panel(id){let e=$(id),w=e.clientWidth,h=e.clientHeight;e.width=w*2;e.height=h*2;let g=e.getContext('2d');g.scale(2,2);g.font='13px monospace';return [g,w,h]}
+function line(g,points,color,l=1){g.strokeStyle=color;g.lineWidth=l;g.beginPath();points.forEach(([x,y])=>g.lineTo(x,y));g.stroke()}
+function draw(){
+let j=+$('time').value,r=rows[index], [g,w,h]=panel('map');$('now').textContent='t = '+(j*.4).toFixed(1);
+g.drawImage(im,0,24,w,h-26);g.fillStyle='#eee';for(let x of [w/8,7*w/8]){g.fillText(x<w/2?'A':'B',x-4,15);line(g,[[x,23],[x,h]],'#ffffff55')}
+let y=24+j/474*(h-26);line(g,[[0,y],[w,y]],'#fff',1.6);
+let [a,u,v]=panel('trace');let Y=z=>12+(-1-z)*(v-26)/11;
+a.setLineDash([4,4]);line(a,[[0,Y(-6)],[u,Y(-6)]],'#e8e4d8');a.setLineDash([]);
+for(let k of [2,1])line(a,r.log[k].map((z,i)=>[i*u/(r.log[k].length-1),Y(z)]),k==1?'#91e6d1':'#ffbc83',1.15);
+line(a,[[j*u/474,0],[j*u/474,v]],'#fff');
+}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+function choose(i){stop();index=i;$('time').value=210;
+let a=movies[i],r=rows[i];im=document.createElement('canvas');im.width=a[0].length;im.height=a.length;let g=im.getContext('2d'),p=g.createImageData(im.width,im.height);a.flat().forEach((z,k)=>{let c=Math.min(1,Math.abs(z)/112);p.data.set(z>0?[10+245*c,22+151*c,31+71*c,255]:[10+95*c,22+212*c,31+197*c,255],4*k)});g.putImageData(p,0,0);
+Array.from($('choices').children).forEach((e,j)=>e.className=[4,18,19,21][j]==i?'on':'');
+$('intro').textContent=(r.alpha?'Modified field, α = 0.5. ':'Original field, α = 0. ')+(r.b?'Both walls receive independent kicks.':'Only A receives a kick. B starts quiet.');
+$('story').textContent=({4:'B responds first. A feels the return much later. The calibrated estimate is 27.92 wall widths. The true gap is 27.95.',18:'B hears A clearly. A gets no return above threshold on this grid. The original wall makes a poor mirror.',19:'Both walls hear a disturbance at nearly the same time. Neither needs a reflected signal to detect the other.',21:'A mistakes B’s call for its own echo. Its apparent distance drops to 12.58 widths, with no change in initial separation.'})[i];
+$('a').textContent=r.hit?f(r.hit*.08):'—';$('b').textContent=f(r.other*.08);$('ticks').textContent=r.tick?f(r.tick):'—';draw()}
+$('time').oninput=draw;$('play').onclick=()=>{if(timer)return stop();if(+$('time').value>=474)$('time').value=0;timer=setInterval(()=>{$('time').value=+$('time').value+1;draw();if(+$('time').value>=474)stop()},45);$('play').textContent='Ⅱ Pause'};
+test.forEach((r,i)=>$('trial').add(new Option('Trial '+(i+1)+' · m = '+r.m,i)));
+function show(){let r=test[+$('trial').value];$('count').textContent=f(r.tick);$('law').textContent=f(r.front);$('fit').textContent=f(r.fit);$('answer').textContent=''}
+$('trial').onchange=show;$('reveal').onclick=()=>$('answer').textContent=f(test[+$('trial').value].truth)+' widths';
+const row=a=>'<tr>'+a.map(x=>'<td>'+x+'</td>').join('')+'</tr>';
+function table(){$('cal').className=cal?'on':'';$('raw').className=cal?'':'on';let total=0;$('results').innerHTML=test.map((r,i)=>{let x=cal?r.fit:r.front,e=100*Math.abs(x/r.truth-1);total+=e;return row([i+1,r.m,f(r.truth),f(x),f(e)+'%'])}).join('');$('score').textContent=f(total/12)+'% mean absolute percentage error across 12 tests.'}
+$('cal').onclick=()=>{cal=true;table()};$('raw').onclick=()=>{cal=false;table()};
+$('noise').innerHTML=noise.map(([s,x,y],i)=>row([s?s.toExponential(0):0,x+'%',robust[i][1]+'%',y+' / '+robust[i][2]])).join('');
+$('trial').value=2;show();table();choose(4);window.onresize=draw;
+</script></html>

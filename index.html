@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kaikukartta · Echo Map</title>
-<meta name="description" content="Seven listeners try to map their world by ear. Five interactive experiments by Antti Luode.">
+<meta name="description" content="Seven listeners try to map their world by ear. Ten interactive experiments by Antti Luode.">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#08121c;color:#f5f2e9;font:16px/1.5 system-ui,sans-serif;--a:#91e8d2;--g:#ffc485;--l:#2a4252}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:2px solid var(--g)}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}header{min-height:60px;padding:10px 3vw;background:#0d1d2b;border-bottom:1px solid var(--l);font-size:14px}header a:first-child{font:bold 20px Georgia;color:var(--a)}main{max-width:1230px;padding:0 4vw;margin:auto}.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:24px;padding:5vh 0 4vh}h1{font:normal clamp(48px,6.5vw,86px)/1.08 Georgia;margin:12px 0;letter-spacing:-.05em}p{color:#b9c9d3;margin:10px 0 17px}small,.tag{font:13px monospace;letter-spacing:1.6px;color:var(--a)}.hero p{font-size:18px;max-width:47ch}.btn,select{display:inline-block;background:var(--a);border:0;color:#092332;padding:11px 17px;border-radius:8px;font-weight:600}select{font-size:14px;background:#1a3446;color:var(--a);padding:8px;max-width:40vw}svg{width:100%;display:block}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}nav a{display:flex;flex-direction:column;border:1px solid var(--l);border-radius:14px;background:#102131;padding:18px}nav a:hover{border-color:var(--a);background:#142c3c}nav p{font-size:15px;flex:1}nav strong{font:normal 24px/1.15 Georgia;margin-top:18px}nav span{font-size:13px;color:var(--g)}footer{margin:24px 0;padding-top:16px;border-top:1px solid var(--l);font-size:14px;color:#a6bbc9}iframe{display:block;width:100%;border:0;height:calc(100dvh - 60px)}[hidden]{display:none!important}#bar{gap:12px}#bar a{font:15px system-ui;color:var(--g)}.lab{height:100dvh;display:flex;flex-direction:column}.lab iframe{flex:1;min-height:0}.lab header{flex-wrap:wrap}
 @media(max-width:950px){nav{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr}.hero svg{max-width:500px;margin:auto}.hero p{max-width:65ch}}@media(max-width:620px){nav{grid-template-columns:1fr}nav strong{margin-top:7px}.hero{gap:15px;padding:24px 0}header{font-size:13px}#bar{width:100%;justify-content:space-between}select{max-width:55vw}footer{flex-wrap:wrap}}
@@ -15,7 +15,12 @@
 <a href="#1091"><small>03 / 1091</small><strong>How far is a neighbour?</strong><p>Change who listens to whom. Compare the distance measured by two different clocks.</p><span>Väli →</span></a>
 <a href="#1092"><small>04 / 1092</small><strong>The clocks talk</strong><p>Combine the timestamps, then hide a change between the listeners.</p><span>Väli II →</span></a>
 <a href="#1093"><small>05 / 1093</small><strong>The eighth listener</strong><p>Find a spot where an extra ear can distinguish worlds that sound identical to the first seven.</p><span>Place the ear →</span></a>
-</nav><footer><span>Five interactive experiments in simulated worlds</span><a href="#1090b">Go straight to Sula II ↗</a></footer></main>
+<a href="#1094"><small>06 / 1094</small><strong>The ninth listener</strong><p>Is it a loud note far away or a soft one nearby? Two ears can tell, even when one hears nothing.</p><span>Compare two ears →</span></a>
+<a href="#1095"><small>07 / 1095</small><strong>The clock and the ruler</strong><p>One wall in a field breathes. Its width can serve as a ruler and its rhythm as a clock.</p><span>Sisältä →</span></a>
+<a href="#1096"><small>08 / 1096</small><strong>The encounter</strong><p>Two walls hear each other through the field. Then both speak, and one mistakes a voice for its echo.</p><span>Kohtaaminen →</span></a>
+<a href="#1097"><small>09 / 1097</small><strong>A memory in the field</strong><p>A passing wave moves a wall between two resting places. Try to write it, erase it and read it.</p><span>Muisti →</span></a>
+<a href="#1098"><small>10 / 1098</small><strong>The unseen wall</strong><p>These walls send back no echo at all. Count them in the fog anyway, with a friend on the other side.</p><span>Näkymätön →</span></a>
+</nav><footer><span>Ten interactive experiments in simulated worlds</span><a href="#1090b">Go straight to Sula II ↗</a></footer></main>
 <iframe hidden id="lab" title="Selected experiment"></iframe>
 <script>
 const $=id=>document.getElementById(id);
@@ -30,7 +35,7 @@ for(let i=0;i<34;i++){
 for(let j=0;j<7;j++)s+='<circle cx="'+(20+500*j/6)+'" cy="164" r="7" stroke="#0a1620" stroke-width="3" fill="#9ae9d2"/>';
 for(let j=1;j<=6;j++)s+='<circle cx="311.67" cy="121" r="'+(j*13)+'" stroke="#ffc485" fill="none" opacity="'+(1-j/7)+'"/>';
 $('art').innerHTML=s+'<circle cx="311.67" cy="121" r="8" fill="#ffc485"/>';
-const ids=['1089','1090','1090b','1091','1092','1093'],labels=['01 · Listening village','02 · Sula','02 · Sula II','03 · How far?','04 · The clocks talk','05 · The eighth listener'];
+const ids=['1089','1090','1090b','1091','1092','1093','1094','1095','1096','1097','1098'],labels=['01 · Listening village','02 · Sula','02 · Sula II','03 · How far?','04 · The clocks talk','05 · The eighth listener','06 · The ninth listener','07 · The clock and the ruler','08 · The encounter','09 · A memory in the field','10 · The unseen wall'];
 $('chapter').innerHTML=labels.map((v,i)=>'<option value="'+ids[i]+'">'+v+'</option>').join('');
 $('chapter').onchange=()=>location.hash=$('chapter').value;
 function openChapter(){
@@ -38,7 +43,7 @@ function openChapter(){
  document.body.className=i<0?'':'lab';$('home').hidden=$('source').hidden=i>=0;$('lab').hidden=$('bar').hidden=i<0;
  if(i<0){$('lab').removeAttribute('src');document.title='Kaikukartta · Echo Map';return}
  $('chapter').value=id;$('lab').src=(i===2?'1090/Sula2':id)+'/index.html';$('lab').title=labels[i];document.title=labels[i]+' · Kaikukartta';
- $('next').href='#'+(ids[i+1]||'home');$('next').textContent=i===1?'Sula II →':i===5?'Finish ↗':'Next →';window.scrollTo(0,0)
+ $('next').href='#'+(ids[i+1]||'home');$('next').textContent=i===1?'Sula II →':i===ids.length-1?'Finish ↗':'Next →';window.scrollTo(0,0)
 }
 window.onhashchange=openChapter;openChapter()
 </script></html>

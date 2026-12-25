@@ -1,0 +1,100 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Näkymätön · The unseen wall</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#08121c;color:#f5f2e9;font:17px/1.55 system-ui,"Segoe UI",sans-serif;--a:#91e8d2;--g:#ffc485;--l:#2a4252}
+main{max-width:1120px;margin:auto;padding:28px 22px 60px}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12;margin:0}h1{font-size:clamp(38px,5.4vw,60px)}h2{font-size:28px;margin:46px 0 10px}
+p{max-width:66ch;margin:10px 0 14px;color:#c3d0d8}b{color:#f5f2e9}.play{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;margin-top:22px}
+h3{font:600 16px system-ui,"Segoe UI",sans-serif;margin:0 0 8px}canvas{display:block;width:100%}#world{height:370px}#chart{height:300px}#echo{height:210px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}button{font:inherit;font-size:16px;background:#142c3c;color:inherit;border:1px solid #47616f;border-radius:8px;padding:8px 15px;min-height:42px;cursor:pointer}button:hover{border-color:var(--a)}button:disabled{opacity:.5;cursor:default}
+.go{background:var(--a);color:#092332;border-color:var(--a);font-weight:600}button[aria-pressed=true]{background:var(--g);color:#2a1a08;border-color:var(--g)}:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+label{display:flex;gap:10px;align-items:center;flex:1;min-width:220px}input{flex:1;min-width:80px;accent-color:var(--a);height:28px}output{min-width:2.2em;font-variant-numeric:tabular-nums;color:var(--a)}
+#say,#verdict{min-height:3.2em;margin:8px 0;color:#f5f2e9}
+@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}#world{height:320px}#say,#verdict{min-height:0}}
+</style><main>
+<h1>The unseen wall</h1>
+<p>A and B are listeners in a world with fog between them. There may be walls in the fog. A can shout and wait for an echo, but these walls never send one back. How many are there?</p>
+<div class="play"><section><h3>A sends a note to B. Time runs down.</h3><canvas id="world" role="img" aria-label="A note crossing from listener A on the left to listener B on the right, with fog between them"></canvas>
+<div class="row"><label>Pitch <input id="k" type="range" min="1" max="2.4" step="0.1" value="1.6"><output id="ok"></output></label><button class="go" id="send">Send the note</button></div>
+<p id="say" aria-live="polite"></p></section>
+<section><h3>How far away B seems, from the arrival time</h3><canvas id="chart" role="img" aria-label="Apparent distance to B at each pitch tried, with the curve for the chosen number of walls"></canvas>
+<div class="row" id="guess"><span>Walls in the fog</span></div><p id="verdict" aria-live="polite"></p>
+<div class="row"><button id="lift">Lift the fog</button><button id="move">Move the walls</button><button id="new">New world</button></div></section></div>
+<h2>Why no echo?</h2>
+<p>This is the wall from Sisältä, unchanged. Small waves of every pitch pass straight through it. That is an exact property of its shape. Change the shape a little, as Kohtaaminen did, and the echo appears. Below is what A hears after shouting at each. The shout itself is cut off to leave room for the faint part.</p>
+<canvas id="echo" role="img" aria-label="Sound at A after shouting at the original wall, which gives no echo, and at an altered wall, which gives a clear one"></canvas>
+<h2>What it still gives away</h2>
+<p>A wave hurries a little while it crosses a wall, so it reaches B early. If A and B use one pitch, they simply conclude that they live closer together. The trick is that low notes gain more than high ones, and plain distance treats every note alike. Two or more pitches separate the two.</p>
+<h2>And what stays hidden</h2>
+<p>Press <b>Move the walls</b> and send the same pitch again. The dot lands where it did before. A and B can count the walls and learn their true distance, but they cannot tell <b>where</b> the walls are. For that, somebody has to stand in the fog.</p>
+<p>So one listener, however sharp, hears an empty world. Two can count what is in it. A third is needed to place it.</p>
+<h2>What is assumed</h2>
+<p>The listeners know how waves travel in their world, agree on clocks, and know which kind of wall to expect. The walls rest, stand well apart and are met only by faint waves. The walls' silence and the early arrival are established mathematics of this field. Using them as a listening game is ours. One direction of space, no noise in the game.</p>
+</main><script>/*SIM-START*/
+// Small waves on a field with resting walls: d_tt = d_xx + F'(wall) d, F = p(1-p^2)(1 + 1.5 al (1-p^2)).
+const Unseen=(()=>{
+const h=.1,dt=.05,SK=.14;
+const sym=k=>(2.5-8/3*Math.cos(k*h)+Math.cos(2*k*h)/6)/(h*h);           // fourth-order grid
+const om=k=>2/dt*Math.asin(dt/2*Math.sqrt(sym(k)+2)),vg=k=>(om(k+1e-4)-om(k-1e-4))/2e-4;
+const lead=k=>2*Math.SQRT2*(1/(1+2*k*k)+2/(4+2*k*k));                    // theory, original wall
+function band(k0,f){let a=0,b=0;for(let i=-40;i<=40;i++){const k=k0+i*SK/10,w=Math.exp(-(((k-k0)/SK)**2))/vg(k);a+=w*f(k);b+=w;}return a/b;}
+const slow=k0=>band(k0,k=>1/vg(k)),seen=k0=>band(k0,k=>lead(k)/vg(k))/slow(k0); // time per unit of empty distance; lead of one wall
+function profile(al){const s=.01,p=[0];const f=y=>(1-y*y)*Math.sqrt((1+al*(1-y*y))/2);
+  for(let i=0;i<1500;i++){const y=p[i],a=f(y),b=f(y+s*a/2),c=f(y+s*b/2),d=f(y+s*c);p.push(y+s*(a+2*b+2*c+d)/6);}
+  return x=>{const u=Math.min(1498.99,Math.abs(x)/s),i=u|0;return Math.sign(x)*(p[i]+(u-i)*(p[i+1]-p[i]));};}
+function run({D,k,walls=[],al=0,rows=0}){
+  const M=70,N=Math.round((D+2*M)/h),x=i=>i*h-D/2-M,W=profile(al),V=new Float64Array(N+1),g=new Float64Array(N+1),q=new Float64Array(N+1);let d=new Float64Array(N+1),e=new Float64Array(N+1);
+  const iA=Math.round(M/h),iB=Math.round((D+M)/h),T=D/vg(k-4*SK)+30,n=Math.round(T/dt);
+  for(let i=0;i<=N;i++){let p=1;walls.forEach((c,j)=>p*=W(x(i)-c)*(j%2?-1:1));const s=1-p*p;
+    V[i]=(1-3*p*p)*(1+1.5*al*s)-3*al*p*p*s;const o=Math.max(0,Math.abs(x(i))-D/2-25)/45;g[i]=.6*o*o;
+    for(let m=-40;m<=40;m++){const kk=k+m*SK/10,a=Math.exp(-(((kk-k)/SK)**2)/2)/25,ph=kk*(x(i)+D/2);d[i]+=a*Math.cos(ph);e[i]+=a*Math.cos(ph+om(kk)*dt);}}
+  // e holds the previous step, so the packet moves right from the start
+  const A=new Float64Array(n),B=new Float64Array(n),film=[],every=rows?Math.max(1,Math.floor(n/rows)):0;let a=0,b=0;
+  for(let s=0;s<n;s++){A[s]=d[iA];B[s]=d[iB];b+=B[s]*B[s];a+=s*dt*B[s]*B[s];
+    if(every&&s%every===0){const r=new Float32Array(300);for(let j=0;j<300;j++){let m=0;const c=Math.round((M-8+(D+16)*j/299)/h);for(let z=-9;z<=9;z++)m=Math.max(m,Math.abs(d[c+z]));r[j]=m;}film.push(r);}
+    for(let i=2;i<N-1;i++){const L=(-d[i-2]-d[i+2]+16*(d[i-1]+d[i+1])-30*d[i])/(12*h*h),f=g[i]*dt/2;q[i]=(2*d[i]-(1-f)*e[i]+dt*dt*(L+V[i]*d[i]))/(1+f);}
+    e.set(d);d.set(q);}
+  const near=walls.length?walls[0]+D/2:D/2,from=Math.round(1.15*near/vg(k)/dt);let sent=0,back=0;
+  for(let s=0;s<n;s++){sent=Math.max(sent,Math.abs(A[s]));if(s>from)back=Math.max(back,Math.abs(A[s]));}
+  return{t:a/b,seems:a/b/slow(k),echo:back/sent,A,B,film,T,dt};}
+return{run,lead,seen,slow,vg};})();
+if(typeof module!=='undefined')module.exports=Unseen;
+/*SIM-END*/</script><script>
+const $=i=>document.getElementById(i),COL={a:'#91e8d2',g:'#ffc485',t:'#a9bcc7',l:'#2a4252'},GAP=8;
+let W,dots=[],pick=null,shot=null,at=1,open=false,last=0;const R=Math.random,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function place(n){const room=44-GAP*(n-1),c=Array.from({length:n},()=>R()*room).sort((a,b)=>a-b);return c.map((v,i)=>v+i*GAP-22);}
+function fresh(){let n;do n=Math.floor(R()*5);while(W&&n===W.walls.length);W={D:78+R()*14,walls:place(n)};dots=[];pick=null;shot=null;open=false;at=1;tell('Choose a pitch and send a note. B notes when it arrives.');all();}
+function tell(s){$('say').textContent=s;}
+function fit(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);c.width=r.width*d;c.height=r.height*d;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.font='14px system-ui,Segoe UI,sans-serif';return[g,r.width,r.height];}
+function world(){const[g,w,h]=fit($('world')),top=30,X=x=>(x+W.D/2+8)/(W.D+16)*w,H=h-top;g.fillStyle='#0d1d2b';g.fillRect(0,top,w,H);
+  if(shot){const n=shot.pic.height,m=Math.max(1,Math.floor(at*n));g.imageSmoothingEnabled=true;g.drawImage(shot.pic,0,0,300,m,0,top,w,H*m/n);}
+  if(open){g.strokeStyle=COL.g;g.lineWidth=2;W.walls.forEach(c=>{g.beginPath();g.moveTo(X(c),top);g.lineTo(X(c),h);g.stroke();});}
+  else{const a=X(-W.D/2+9),b=X(W.D/2-9),f=g.createLinearGradient(a,0,b,0);f.addColorStop(0,'rgba(52,72,86,0)');f.addColorStop(.12,'rgba(52,72,86,.97)');f.addColorStop(.88,'rgba(52,72,86,.97)');f.addColorStop(1,'rgba(52,72,86,0)');g.fillStyle=f;g.fillRect(a,top,b-a,H);g.fillStyle='#d5dfe5';g.textAlign='center';g.fillText('fog',(a+b)/2,top+H/2);}
+  for(const[s,x]of[['A',-W.D/2],['B',W.D/2]]){g.strokeStyle='rgba(145,232,210,.45)';g.lineWidth=1;g.beginPath();g.moveTo(X(x),top);g.lineTo(X(x),h);g.stroke();g.fillStyle=COL.a;g.textAlign='center';g.font='600 17px system-ui,Segoe UI,sans-serif';g.fillText(s,X(x),19);}}
+function believed(n){return dots.reduce((s,d)=>s+d.y+n*Unseen.seen(d.k),0)/dots.length;}
+function miss(n){const D=believed(n);return Math.max(...dots.map(d=>Math.abs(d.y+n*Unseen.seen(d.k)-D)));}
+function chart(){const[g,w,h]=fit($('chart')),L=48,B=42,X=k=>L+(k-.9)/1.6*(w-L-12);let mid=dots.length?dots.reduce((s,d)=>s+d.y,0)/dots.length:85;const lo=Math.floor(mid-6),hi=lo+12,Y=y=>12+(hi-y)/(hi-lo)*(h-B-12);
+  g.fillStyle=COL.t;g.strokeStyle=COL.l;g.lineWidth=1;g.textAlign='right';for(let y=lo;y<=hi;y+=3){g.beginPath();g.moveTo(L,Y(y));g.lineTo(w-12,Y(y));g.stroke();if(dots.length)g.fillText(y,L-8,Y(y)+5);}
+  g.textAlign='center';for(const k of[1,1.4,1.8,2.2])g.fillText(k.toFixed(1),X(k),h-B+19);g.fillText('pitch',(L+w)/2,h-4);
+  if(!dots.length){g.fillText('Each note adds a dot here',(L+w)/2,h/2-20);return;}
+  if(pick!==null){const D=believed(pick);g.strokeStyle=COL.g;g.lineWidth=2;g.beginPath();for(let k=1;k<=2.401;k+=.05)g.lineTo(X(k),Y(D-pick*Unseen.seen(k)));g.stroke();}
+  g.fillStyle=COL.a;for(const d of dots){g.beginPath();g.arc(X(d.k),Y(d.y),6,0,7);g.fill();}}
+const walls=n=>n===0?'no walls':n===1?'one wall':['two','three','four'][n-2]+' walls';
+function verdict(){let s;const n=W.walls.length;
+  if(open)s=`There ${n===1?'is':'are'} ${walls(n)}, and the true distance is ${W.D.toFixed(1)}.`+(pick===null?'':pick===n?' You counted them without ever seeing one.':' Your count was different. Compare your curve with the dots.');
+  else if(!dots.length)s='';
+  else if(new Set(dots.map(d=>d.k)).size<2)s=pick===null?'Send a second pitch, then choose a number.':`With one pitch any answer fits. ${walls(pick)[0].toUpperCase()+walls(pick).slice(1)} would mean a distance of ${believed(pick).toFixed(1)}. Try another pitch, far from this one.`;
+  else if(pick===null)s='Which number of walls gives a curve through every dot?';
+  else{const m=miss(pick);s=m<.05?`The curve goes through every dot. With ${walls(pick)}, B is ${believed(pick).toFixed(1)} away.`:`The curve misses a dot by ${m.toFixed(2)}. This is not the number.`;}
+  $('verdict').textContent=s;}
+function all(){$('ok').value=(+$('k').value).toFixed(1);world();chart();verdict();for(const b of $('guess').querySelectorAll('button'))b.setAttribute('aria-pressed',pick===+b.dataset.n);$('move').disabled=!W.walls.length&&open;$('lift').textContent=open?'Bring the fog back':'Lift the fog';}
+function picture(film){const c=document.createElement('canvas');c.width=300;c.height=film.length;const g=c.getContext('2d'),m=g.createImageData(300,film.length);film.forEach((r,j)=>r.forEach((v,i)=>{const u=Math.min(1,v/.8)**.75,q=(j*300+i)*4;m.data[q]=13+u*132;m.data[q+1]=29+u*203;m.data[q+2]=43+u*167;m.data[q+3]=255;}));g.putImageData(m,0,0);return c;}
+function send(){if(shot&&at<1)land();const k=+$('k').value,r=Unseen.run({D:W.D,k,walls:W.walls,rows:260});const keep=Math.max(40,Math.min(r.film.length,Math.ceil(r.film.length*(W.D/Unseen.vg(k)+22/Unseen.vg(k))/r.T)));shot={k,r,pic:picture(r.film.slice(0,keep)),done:false};at=calm?1:0;tell('The note is on its way.');if(calm)land();all();}
+function land(){if(!shot||shot.done)return;shot.done=true;at=1;const{k,r}=shot,old=dots.find(d=>d.k===k);tell(`A heard no echo (${(100*r.echo).toFixed(1)}% of the note). B heard it arrive as if from ${r.seems.toFixed(2)} away.`+(shot.moved||W.moved&&old?` Before the walls moved it was ${old?old.y.toFixed(2):'not measured'}.`:''));dots=dots.filter(d=>d.k!==k);dots.push({k,y:r.seems});}
+for(let n=0;n<5;n++){const b=document.createElement('button');b.textContent=n;b.dataset.n=n;b.setAttribute('aria-label',walls(n));b.onclick=()=>{pick=n;all();};$('guess').append(b);}
+$('k').oninput=()=>$('ok').value=(+$('k').value).toFixed(1);$('send').onclick=send;$('new').onclick=fresh;$('lift').onclick=()=>{open=!open;all();};
+$('move').onclick=()=>{if(shot&&at<1)land();W.walls=place(W.walls.length);W.moved=true;shot=null;tell('Anything in the fog now stands somewhere else. Send a pitch you have already used and compare.');all();};
+let pair;function echo(){pair=pair||[0,.5].map(al=>Unseen.run({D:60,k:1,walls:[0],al}));const[g,w,h]=fit($('echo')),T=170,n=T/.05,half=h/2;pair.forEach((r,j)=>{const y0=half*(j+.62);g.fillStyle=j?COL.g:COL.a;g.textAlign='left';g.fillText(j?'Altered wall':'Original wall',0,half*j+15);g.strokeStyle=j?COL.g:COL.a;g.lineWidth=1.5;g.beginPath();for(let i=0;i<n;i+=4)g.lineTo(i/n*w,y0-Math.max(-1,Math.min(1,r.A[i]*4))*half*.3);g.stroke();});
+  g.fillStyle=COL.t;g.fillText('the shout',w*.13,15);g.fillText('where an echo would come',w*(103/T)-70,15);}
+addEventListener('resize',()=>{all();echo();});
+function tick(t){const d=Math.min(4500,t-last);last=t;if(shot&&at<1){at=Math.min(1,at+d/4500);if(at>=1){land();all();}else world();}requestAnimationFrame(tick);}
+fresh();echo();requestAnimationFrame(tick);
+</script></html>

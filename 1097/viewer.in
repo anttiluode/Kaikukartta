@@ -1,0 +1,50 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Muisti · A memory in the field</title>
+<style>
+*{box-sizing:border-box}body{max-width:980px;margin:auto;padding:4vw;background:#091720;color:#f1eee1;font:17px/1.55 system-ui}header,small{font:13px monospace;letter-spacing:1px;color:#a6c5cc}header{border-bottom:1px solid #37505e;padding-bottom:15px}h1,h2{font:normal clamp(48px,8vw,88px)/1 Georgia;margin:28px 0 15px}h2{font-size:34px;margin-top:45px}p{max-width:750px}article{border:1px solid #304755;border-radius:20px;padding:clamp(12px,2.4vw,25px);background:#12232e;margin:20px 0}section{display:flex;align-items:center;gap:10px;flex-wrap:wrap}button,select{background:#1d3542;color:inherit;font:inherit;border:1px solid #496675;border-radius:9px;padding:8px 13px;cursor:pointer;max-width:100%}button:hover,.go{background:#a6efd8;color:#09171d}b,strong{color:#91e6d1}em{color:#ffbc83;font-style:normal}canvas{display:block;width:100%;height:220px;margin:12px 0}input{flex:1;min-width:55px;accent-color:#91e6d1}summary{cursor:pointer;color:#ffbc83}details{margin:28px 0}output{font:16px monospace}
+</style>
+<header>SISÄLTÄ &nbsp; III &nbsp; / &nbsp; MEMORY</header>
+<h1>Muisti</h1>
+<p>A wave passes. The field grows quiet. What remains of the encounter?</p>
+<p>Give a wall two places to rest. Begin on the left. A pulse from far away can carry the wall across the middle. Once the motion fades, its resting place records one bit.</p>
+<article><section><select id="trial" aria-label="Recorded trial"></select><button onclick="pick(1)">Write</button><button onclick="pick(2)">Erase</button><button onclick="pick(3)">Repeat</button></section>
+<p id="info"></p><small>WALL POSITION · RELATIVE TO THE MIDPOINT</small>
+<canvas id="path"></canvas>
+<section><button id="play">▶ Play</button><input id="time" type=range min=0 max=699 value=699 aria-label="Time"><output id="now"></output></section>
+<p id="state"></p><small>GOLD LINES MARK LAUNCHES · WHITE LINE MARKS YOUR SAMPLE</small></article>
+<h2>Can timing write the bit?</h2>
+<p>A single pulse of strength 1.38 leaves the wall on the left. Launch two such pulses. Try a gap of 60, then 110. Both pairs deliver the same two velocity kicks. The second meets a field that is still moving.</p>
+<article><section><label for="amp">Strength</label><input id="amp" type=range min=".5" max="1.7" step=".01" value="1.38"><output id="av"></output></section><section><label for="gap">Gap</label><input id="gap" type=range min="20" max="240" step="1" value="110"><output id="gv"></output></section><p><button id="compute" class="go">Run two pulses</button> <button onclick="preset(60)">Gap 60</button> <button onclick="preset(110)">Gap 110</button></p><div id="answer" aria-live="polite"></div><canvas id="custom"></canvas><small>LIVE SOLVER · GRID STEP 0.1 · TIME 0–800</small></article>
+<h2>Read it from a distance</h2>
+<p>Wait until time 1200. Send the same weak pulse toward each stored state. Listen on the left at x = −9. Both walls keep their bit. The late waves reaching the sensor differ.</p>
+<article><section><b>Stored left</b><em>Stored right</em></section><canvas id="echo"></canvas><small>TIME AFTER PROBE · SHADED WINDOW 60–80</small>
+<p>Inside the shaded window the RMS field deviation from −1 is <b>0.00852</b> for left and <em>0.00280</em> for right. The ratio is about three to one. The window was chosen after inspecting the traces.</p></article>
+<h2>How much was built in?</h2>
+<p>The two resting places were designed. The simulation contains no instruction to switch a bit when a wave arrives. It evolves one damped field. We interpret the final position and measure the returning trace externally.</p>
+<p>A stronger pulse can fail where a weaker one succeeds. Try “Stronger pulse” above. The wall responds to the whole encounter. The runs show a writable physical state over a finite time. They do not establish learning or recognition.</p>
+<details><summary>Equation, controls and limits</summary><p>Let s = 1 − φ². Then φₜₜ = φₓₓ + v(x)φs[1 + 0.75s/(1+s²)] − γ(x)φₜ. The saturating factor changes the large-amplitude force from Kohtaaminen. Two Gaussian dips of depth 0.012 in v are centered at ±1.35. Damping is 0.012 in the interior with absorbing edges. After preparation, remote velocity kicks at ±16 launch the waves. Erasure mirrors the pulse and reverses its sign.</p><p>The wall position is an interpolated zero crossing. Ten recorded protocols at steps 0.1 and 0.05 agreed on the final side through time 1399.6. Live experiments use only the coarser mesh. Arbitrary settings may create additional crossings. Treat large excursions or unsettled endpoints with caution. No robustness to thermal noise or indefinite retention is implied.</p></details>
+<script>
+SOLVER
+const trials=RECORDS,$=s=>document.getElementById(s)
+let trial,live,timer
+function plot(id,sets,lim,ticks=[],marker=-1,shade=false){
+let e=$(id),w=e.clientWidth,h=e.clientHeight;e.width=w*2;e.height=h*2;let g=e.getContext('2d');g.scale(2,2);g.font='12px monospace'
+let X=x=>40+x*(w-52),Y=y=>95-80*y/lim
+if(shade){g.fillStyle='#ffbc8322';g.fillRect(X(.6),8,X(.8)-X(.6),175)}
+function line(pts,c,l=1){g.strokeStyle=c;g.lineWidth=l;g.beginPath();pts.forEach(([x,y])=>g.lineTo(x,y));g.stroke()}
+g.fillStyle='#b4cbd3';for(let v of [-lim,0,lim]){line([[40,Y(v)],[w-12,Y(v)]],'#496675');g.fillText(v,0,Y(v)+4)}
+for(let i=0;i<5;i++)g.fillText(Math.round(i/4*(shade?100:id=='path'?1400:800)),X(i/4)-12,206)
+for(let t of ticks)line([[X(t),8],[X(t),184]],'#ffbc83',2)
+sets.forEach((s,j)=>line(s.map((v,i)=>[X(i/s.length),Y(v)]),j?'#ffbc83':'#91e6d1',2))
+if(marker>=0)line([[X(marker),5],[X(marker),184]],'#fff',1.5)}
+function draw(){let j=+$('time').value,x=trial.track[j][0];$('now').textContent='t = '+2*j;plot('path',[trial.track.map(r=>r[0])],3,trial.events.map(e=>e[0]/1400),j/700);$('state').textContent='Position '+x.toFixed(3)+'  ·  '+(x<0?'Left':'Right')+' at this instant'}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ Play'}
+function pick(i){stop();trial=trials[i];$('trial').value=i;$('time').value=699;$('info').textContent=trial.events.map(([t,s,a])=>'At '+t+' from '+(s<0?'left':'right')+' with strength '+a).join(' · ')||'No incoming pulse.';draw()}
+trials.forEach((t,i)=>$('trial').add(new Option(t.name,i)));$('trial').onchange=()=>pick(+$('trial').value);$('time').oninput=draw
+$('play').onclick=()=>{if(timer)return stop();if(+$('time').value>=699)$('time').value=0;$('play').textContent='Ⅱ Pause';timer=setInterval(()=>{$('time').value=+$('time').value+1;draw();if(+$('time').value>=699)stop()},24)}
+function labels(){$('av').textContent=(+$('amp').value).toFixed(2);$('gv').textContent=$('gap').value}
+$('amp').oninput=$('gap').oninput=labels
+function redraw(){draw();plot('custom',[live.y],live.limit,[0,live.t/800]);plot('echo',[trials[7].wave,trials[8].wave],.07,[],-1,true)}
+function compute(){labels();let a=+$('amp').value,t=+$('gap').value,y=run({events:[[0,-1,a],[t,-1,a]],T:800}).rows.map(r=>r[0]);live={y,t,limit:Math.max(3,Math.ceil(Math.max(...y.map(Math.abs))))};$('answer').textContent='Strength '+a+' · gap '+t+' · '+(live.limit>5?'Large excursion':Math.abs(y.at(-1))<.7?'Unsettled':y.at(-1)>0?'Right at end':'Left at end');redraw()}
+function preset(t){$('gap').value=t;$('amp').value=1.38;compute()}
+$('compute').onclick=compute;pick(2);compute();window.onresize=redraw
+</script></html>

@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sisältä · The clock and the ruler</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1020px;padding:4vw;color:#eceadc;background:#101b22;font:17px/1.55 system-ui}h1,h2{font:normal clamp(40px,7vw,78px)/1.05 Georgia;margin:20px 0}h2{font-size:34px;margin-top:48px}p{max-width:745px}small,header{font:13px monospace;letter-spacing:1px;color:#99bebd}header{border-bottom:1px solid #38505a;padding-bottom:16px}article{background:#192a34;border:1px solid #344850;border-radius:18px;padding:clamp(12px,3vw,30px);margin:22px 0}button,select{background:#243d48;color:inherit;padding:10px;border:1px solid #58737b;border-radius:8px;font:inherit;max-width:100%;cursor:pointer}button:hover,button.active{background:#a3ebd7;color:#10242e}input{accent-color:#a3ebd7;flex:1;min-width:40px}section{display:flex;align-items:center;gap:12px;flex-wrap:wrap}strong,b{color:#a3ebd7}em{color:#ffbf78;font-style:normal}canvas{width:100%;display:block;height:240px}#wave{height:135px}#bars{height:260px}aside{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0;gap:8px}aside b{display:block;font:clamp(22px,4vw,36px) Georgia}aside span{font-size:14px;color:#b1c6cb}table{width:100%;font:14px monospace;text-align:right;border-collapse:collapse}td,th{padding:9px 5px;border-bottom:1px solid #354c55}td:first-child,th:first-child{text-align:left}summary{cursor:pointer;color:#ffbf78}details{margin:24px 0}footer{margin-top:42px;color:#9eb8bc;font-size:14px}
+</style>
+<header>KAIKUKARTTA &nbsp; / &nbsp; SISÄLTÄ &nbsp; 01 &nbsp; · &nbsp; FROM WITHIN</header>
+<h1>The clock and the ruler</h1>
+<p>One side of the field settles at −1. The other settles at +1. Between them lives a wall. Give it a small push and it breathes. Can its width measure distance and its breathing measure time?</p>
+<article><section><select id="pick" aria-label="Experiment"></select><button id="play">▶ Play</button></section>
+<aside><span>Mean width W<b id="width"></b></span><span>Tick period T<b id="period"></b></span><span>cT / W<b id="ratio"></b></span></aside>
+<small>LAST FOUR COMPLETE PEAK INTERVALS</small>
+<canvas id="wall"></canvas>
+<section><strong>Field φ</strong><em>Width from −½ to +½</em><small id="live"></small></section>
+<canvas id="wave"></canvas>
+<section><label for="time">Time</label><input id="time" type="range" min="0" value="65"><output id="stamp"></output></section>
+<p id="note"></p></article>
+<h2>How far does a signal go in one breath?</h2>
+<p>Send a small wave through the uniform field beside a wall. Measure its speed in a separate simulation. Multiply by one period and divide by one width. The answer counts wall widths per tick.</p>
+<article><section><button id="fixed">Fixed wavelength</button><button id="local">Local wavelength</button></section>
+<canvas id="bars"></canvas><p id="result"></p>
+<small>ROWS SHOW FIELD SCALE m · DASHED LINE MARKS THE m = 1 REFERENCE</small></article>
+<p>The local transmitter uses a carrier wavelength of about 2.019 wall widths. With that choice the five readings nearly coincide. The fixed transmitter uses the same coordinate wavelength π everywhere. Longer waves travel more slowly in this field relative to its characteristic speed, so the choice of signal matters.</p>
+<h2>The wall sends its own signal</h2><p>Remove the transmitter. Give the relaxed wall one stronger push and listen far away. The wall’s main rhythm is too slow to propagate through the uniform vacuum as a linear wave. Twice that frequency can escape.</p><article><small>NO CARRIER SUPPLIED · WAVELENGTH IN WALL WIDTHS</small><section style="margin:15px 0">m 0.6 <div style="background:#ffbf78;height:10px;width:56.58509082044255%"></div><b>1.951</b></section><section style="margin:15px 0">m 0.8 <div style="background:#ffbf78;height:10px;width:56.4463657488775%"></div><b>1.946</b></section><section style="margin:15px 0">m 1 <div style="background:#ffbf78;height:10px;width:56.71159984413451%"></div><b>1.956</b></section><section style="margin:15px 0">m 1.2 <div style="background:#ffbf78;height:10px;width:57.17431904877222%"></div><b>1.972</b></section><section style="margin:15px 0">m 1.5 <div style="background:#ffbf78;height:10px;width:57.54121991529499%"></div><b>1.984</b></section><p>The outgoing component spans roughly two widths per wave. Its frequency is twice the breathing frequency, so two crests pass during one tick.</p></article><p>We specifically looked for the second harmonic. It was the strongest distant spectral peak at x = 30 in only one of five runs. A receiver that assumes the loudest tone is the clock could misread it.</p><details><summary>How the emission was checked</summary><p>Using the full nonlinear equation with no added wave, a kick of 0.18 x exp(?x?/4) excites the relaxed wall. Over times 80?186 a Hann-windowed spectrum estimates the core frequency at x = 1. We fit the spatial phase slope at twice that frequency across 49 probes from 18 to 30. Its negative slope indicates outward travel. Wavelength is divided by the mean width in that window. This measures phase, not pulse speed.</p><p>At m = 1 halving grid spacing changes 1.9556 to 1.9560 widths. Halving the kick reduces the second harmonic amplitude from 0.00236 to 0.00062. With no kick the measured amplitude is below 10??. The distant receivers and spectral analysis are external.</p></details><h2>Let the wall change its own surroundings</h2>
+<p>In Sula II, energy in the wall reduces a second field, v. That changes the restoring force. Here we leave out the accumulated age and distance rules. Only the evolving fields remain. Watch the orange width grow, then inspect the spacing of the peaks below it.</p>
+<section><button onclick="choose(5)">Weak feedback</button><button onclick="choose(6)">Medium</button><button onclick="choose(7)">Strong</button></section>
+<p>Weak feedback leaves a usable rhythm over this run. Strong feedback leaves irregular peaks. Counting every maximum as a tick would give a misleading clock. The blue trace samples φ at x = 1 and rescales vertically for each run.</p>
+<h2>Where agreement breaks</h2>
+<p>Change the shape of the potential while keeping its curvature at the vacuum fixed. Even a signal tuned to the wall now gives different readings. A common scale can hide from local measurements. A change of shape can leave a trace.</p>
+<div style="overflow:auto"><table><thead><tr><th>Trial</th><th>W</th><th>T</th><th>cT/W</th><th>Local signal<br>W per tick</th></tr></thead><tbody id="table"></tbody></table></div>
+<p>At α = 1 the late oscillation is extremely faint and close to the peak detector threshold. Treat its period with caution. The α = 0.5 run already breaks agreement with a much clearer signal.</p>
+<details><summary>Why the numbers line up</summary><p>In a uniform background the equation is φₜₜ = c²φₓₓ + m²φ(1−φ²). In coordinates X = mx/c and τ = mt the parameters disappear. The static wall is tanh(X/√2). Its half-level width is 2√2 atanh(½)c/m. Linearizing around it gives a localized vibration proportional to sech(X/√2)tanh(X/√2) with angular frequency √(3/2)m. These give cT/W ≈ 3.302. The program measures both quantities without using these formulas.</p>
+<p>The linear vacuum wave satisfies ω² = c²k² + 2m². Holding kW fixed therefore approximately fixes its group speed relative to c. The packet envelope remains fixed in coordinate units, and the numerical grid and excitation are finite. Exact similarity is not expected.</p></details>
+<details><summary>What was supplied and what was measured</summary><p>These are precomputed one-dimensional classical field experiments. An odd initial transition forces a wall. Gentle trials relax a common error-function seed for 48 time units with damping, then receive the same velocity kick. Raw trials start directly from a seed. Width is interpolated at the half levels. The clock comes from consecutive maxima at a fixed probe, independent of the width calculation. The chart replays measured profiles every ten samples. The line below shows the probe over the full run.</p>
+<p>For feedback, vₜ = vₓₓ − gv(1−φ²)²/2 and v replaces m. For the shape tests multiply the restoring force by 1 + 1.5α(1−φ²). Shape and feedback are tested separately. The wave experiment uses the linearized vacuum equation and the outward energy centroid from time 16 to 36. It does not simulate emission or reception by the wall. Fixed and local carrier tests use the same grid step of 0.0125. No expanding space, autonomous observer or permanent oscillator has been demonstrated.</p></details>
+<footer>SISÄLTÄ · A numerical field study following Sula II and Väli. All data embedded. Runs offline.</footer>
+<script>
+const runs=DATA;
+const $=s=>document.getElementById(s),fmt=n=>n.toFixed(3);
+const labels=['Raw seed','Raw · m 0.6','Raw · m 0.8','Raw · m 1.2','Raw · m 1.5','Feedback · weak','Feedback · medium','Feedback · strong','Raw · c 0.75','Wide seed','Fine grid · raw','Fine grid · feedback','Gentle · m 0.6','Gentle · m 0.8','Gentle · m 1','Gentle · m 1.2','Gentle · m 1.5','Gentle · c 0.75','Shape · α −0.5','Shape · α 0.5','Shape · α 1'];
+const stats=r=>[1,2].map(j=>r.cycles.slice(-4).reduce((a,b)=>a+b[j]/4,0));
+let r,local=true,timer;
+labels.forEach((s,i)=>$('pick').add(new Option(s,i)));
+function panel(id){let e=$(id),w=e.clientWidth,h=e.clientHeight;e.width=w*2;e.height=h*2;let a=e.getContext('2d');a.scale(2,2);a.font='13px monospace';return [a,w,h]}
+function line(a,pts,color,l=2){a.strokeStyle=color;a.lineWidth=l;a.beginPath();pts.forEach(([x,y])=>a.lineTo(x,y));a.stroke()}
+function draw(){
+let j=+$('time').value,[p,v]=r.frames[j], [t,b]=r.trace[j*5];
+$('stamp').textContent=t.toFixed(1);$('live').textContent='W = '+fmt(b);
+let [a,w,h]=panel('wall'),X=x=>w*(.5+x/12),Y=y=>110-85*y;
+for(let x=-5;x<=5;x++)line(a,[[X(x),12],[X(x),212]],'#30444c',1);
+line(a,[[0,110],[w,110]],'#516871',1);
+line(a,Array.from({length:2*p.length-1},(_,i)=>[X((i-p.length+1)*6/(p.length-1)),Y(Math.sign(i-p.length+1)*p[Math.abs(i-p.length+1)])]),'#a3ebd7',3);
+for(let s of [-1,1])line(a,[[X(s*b/2),Y(.5*s)],[X(s*b/2),222]],'#ffbf78',1.5);
+line(a,[[X(-b/2),216],[X(b/2),216]],'#ffbf78',3);
+let [d,u,z]=panel('wave'),vals=r.trace.map(o=>o[2]),lo=Math.min(...vals),hi=Math.max(...vals);
+line(d,vals.map((y,i)=>[i*u/(vals.length-1),z-12-(z-24)*(y-lo)/(hi-lo)]),'#84c1f7');
+let x=u*t/r.trace.at(-1)[0];line(d,[[x,0],[x,z]],'#ffbf78');
+}
+function choose(i){clearInterval(timer);timer=null;$('play').textContent='▶ Play';r=runs[i];$('pick').value=i;$('time').max=r.frames.length-1;$('time').value=130;
+let [b,t]=stats(r);$('width').textContent=fmt(b);$('period').textContent=fmt(t);$('ratio').textContent=fmt(r.c*t/b);
+$('note').textContent=(r.g?'Feedback g = '+r.g+'. The wall changes its environment. '+(r.g>=.15?'Irregular peaks make the late period unreliable.':''):r.alpha?'The force changes inside the wall. Watch the fading signal.':r.w?'The initial shape is released without preparation.':'The wall settles first and receives one gentle kick.')+'  Grid step '+r.h+'.';draw()}
+$('pick').onchange=e=>choose(+e.target.value);$('time').oninput=draw;
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Play';return}$('play').textContent='Ⅱ Pause';timer=setInterval(()=>{$('time').value=(+$('time').value+1)%r.frames.length;draw()},90)};
+function bars(){let [a,w,h]=panel('bars');let vals=runs.slice(12,17).map(s=>{let [b,t]=stats(s);return (local?s.matched:s.fixed)*t/b});
+$('local').className=local?'active':'';$('fixed').className=local?'':'active';
+vals.forEach((v,i)=>{let y=21+48*i;a.fillStyle='#cee1de';a.fillText(runs[12+i].m.toFixed(1),0,y+16);a.fillStyle=local?'#a3ebd7':'#ffbf78';a.fillRect(38,y,(w-100)*v/3.2,22);a.fillStyle='#fff';a.fillText(fmt(v),w-49,y+16)});
+let x=38+(w-100)*vals[2]/3.2;a.setLineDash([4,3]);line(a,[[x,5],[x,247]],'#f6f1dc',1);
+$('result').textContent='Range '+fmt(Math.min(...vals))+' – '+fmt(Math.max(...vals))+' widths per tick. The full spread is '+(100*(Math.max(...vals)-Math.min(...vals))/vals[2]).toFixed(2)+'% of the reference.'}
+$('local').onclick=()=>{local=true;bars()};$('fixed').onclick=()=>{local=false;bars()};
+for(let i of [12,13,14,15,16,17,18,19,20]){let s=runs[i],[b,t]=stats(s);$('table').innerHTML+='<tr><td>'+labels[i]+'</td>'+[b,t,s.c*t/b,s.matched*t/b].map(v=>'<td>'+fmt(v)+'</td>').join('')+'</tr>'}
+choose(14);bars();window.onresize=()=>{draw();bars()}
+</script></html>
