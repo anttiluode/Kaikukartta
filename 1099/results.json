@@ -1,0 +1,102 @@
+{
+ "uniform": [
+  {
+   "slow": 1,
+   "dilation": -0.0018,
+   "ideal": 0
+  },
+  {
+   "slow": 1.05,
+   "dilation": -0.0473,
+   "ideal": -0.0476
+  },
+  {
+   "slow": 1.1,
+   "dilation": -0.0885,
+   "ideal": -0.0909
+  },
+  {
+   "slow": 1.15,
+   "dilation": -0.1259,
+   "ideal": -0.1304
+  },
+  {
+   "slow": 1.2,
+   "dilation": -0.1605,
+   "ideal": -0.1667
+  }
+ ],
+ "twins": 0.0059,
+ "main": {
+  "mapCorr": 0.8914,
+  "worst": 0.8571,
+  "rawRhythmErr": 0.0507,
+  "repaired": 0.0245,
+  "withTrueMap": 0.0196,
+  "improved": "20/20",
+  "mapSize": 0.0654
+ },
+ "songs6": {
+  "mapCorr": 0.8706,
+  "worst": 0.7349,
+  "rawRhythmErr": 0.051,
+  "repaired": 0.0287,
+  "withTrueMap": 0.0198,
+  "improved": "20/20",
+  "mapSize": 0.0553
+ },
+ "songs12": {
+  "mapCorr": 0.8988,
+  "worst": 0.8269,
+  "rawRhythmErr": 0.0484,
+  "repaired": 0.0241,
+  "withTrueMap": 0.0198,
+  "improved": "20/20",
+  "mapSize": 0.0624
+ },
+ "songs60": {
+  "mapCorr": 0.9267,
+  "worst": 0.8774,
+  "rawRhythmErr": 0.0509,
+  "repaired": 0.022,
+  "withTrueMap": 0.0196,
+  "improved": "20/20",
+  "mapSize": 0.0648
+ },
+ "wrongPlaces": {
+  "mapCorr": -0.0164,
+  "worst": -0.2019,
+  "rawRhythmErr": 0.0507,
+  "repaired": 0.0636,
+  "withTrueMap": 0.0196,
+  "improved": "1/20",
+  "mapSize": 0.081
+ },
+ "noNoteTwice": {
+  "mapCorr": 0.1236,
+  "worst": -0.6708,
+  "rawRhythmErr": 0.0507,
+  "repaired": 0.0507,
+  "withTrueMap": 0.0196,
+  "improved": "6/20",
+  "mapSize": 0
+ },
+ "evenCold": {
+  "mapCorr": 0,
+  "worst": 0,
+  "rawRhythmErr": 0.0197,
+  "repaired": 0.0244,
+  "withTrueMap": 0.0197,
+  "improved": "0/20",
+  "mapSize": 0.0291
+ },
+ "jitter5": {
+  "mapCorr": 0.6172,
+  "worst": 0.523,
+  "rawRhythmErr": 0.0678,
+  "repaired": 0.0605,
+  "withTrueMap": 0.048,
+  "improved": "17/20",
+  "mapSize": 0.0922
+ }
+}

@@ -10,7 +10,9 @@ From there we change the room itself. Clocks slow down, distances change, and ne
 
 Where would you put the eighth listener?
 
-Then the instruments themselves turn into parts of the world. A wall in a field has a width and a rhythm, so it can be a ruler and a clock. It hears a neighbour, and it can keep a trace of a passing wave. The last chapter is about a wall that sends back no echo at all. One listener will never find it. Two can count such walls, and neither can say where they stand.
+Then the instruments themselves turn into parts of the world. A wall in a field has a width and a rhythm, so it can be a ruler and a clock. It hears a neighbour, and it can keep a trace of a passing wave. Then comes a wall that sends back no echo at all. One listener will never find it. Two can count such walls, and neither can say where they stand.
+
+The last chapter moves into a memory. Songs learned on an unevenly cold sheet of cells keep a record of the cold, and someone who hears only the songs can draw where it was.
 
 | DocsHouse | Open | What to try |
 |---|---|---|
@@ -24,6 +26,7 @@ Then the instruments themselves turn into parts of the world. A wall in a field 
 | 1096 | [Kohtaaminen · The encounter](https://anttiluode.github.io/Kaikukartta/#1096) | Compare a quiet neighbour with one that speaks for itself. |
 | 1097 | [Muisti · A memory in the field](https://anttiluode.github.io/Kaikukartta/#1097) | Send two weak pulses with a gap of 60, then 110. |
 | 1098 | [Näkymätön · The unseen wall](https://anttiluode.github.io/Kaikukartta/#1098) | Send a low note and a high note, then count the walls. |
+| 1099 | [Muistin sää · The weather in a memory](https://anttiluode.github.io/Kaikukartta/#1099) | Paint a cold patch, then compare the two maps. |
 
 ## What survives the experiments
 
@@ -35,10 +38,12 @@ In 1098, small waves cross the wall without any reflection, and come out slightl
 
 The five worlds compared in 1095 are the same world in different units, so their close agreement was to be expected. The clock and ruler part ways when the shape of the potential changes.
 
+In 1099, a listener who hears only the remembered songs maps where the sheet was cold, with a mean correlation of 0.89 over 20 invented worlds. The listener is given the path of each song and can never learn how cold it was overall. The starting point is the finding by [Bahle, Fiete and Fee](https://doi.org/10.64898/2026.12.10.772944) that cooling a song area while a young zebra finch hears its tutor makes its later song too fast. The uneven cold and the listener are our toy, not evidence about birds.
+
 These are exploratory toy models. The Sula line already has an order. The network experiments do not establish an emergent spatial dimension. The hidden alternative is a constructed geometry outside the Sula evolution equation. Each folder gives its own assumptions and checks.
 
 ## Run locally
 
 Download the repository as a ZIP, extract it, then open index.html in a browser. Each chapter also has its own standalone index.html. The viewers run offline, without installation. A local web server is optional. Rebuilding the data uses Python with NumPy, SciPy and NetworkX for the Python chapters, and Node.js for the JavaScript experiments. See the chapter READMEs.
 
-By Antti Luode, with Claude and Astra (Codex). DocsHouse 1089–1098, December 2026.
+By Antti Luode, with Claude and Astra (Codex). DocsHouse 1089–1099, December 2026.

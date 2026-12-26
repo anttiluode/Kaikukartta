@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Muistin sää · The weather in a memory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171310;color:#f6efe4;font:17px/1.55 system-ui,"Segoe UI",sans-serif;--c:#8fc7f2;--w:#f0a860;--l:#4a3d33}
+main{max-width:1080px;margin:auto;padding:28px 22px 60px}h1,h2{font-family:Georgia,serif;font-weight:normal;line-height:1.12;margin:0}h1{font-size:clamp(36px,5.2vw,58px)}h2{font-size:27px;margin:44px 0 8px}
+p{max-width:66ch;margin:10px 0 14px;color:#d3c7b8}b{color:#f6efe4}h3{font-size:16px;margin:0 0 8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:20px}canvas{display:block;width:100%}
+#cold{touch-action:none;cursor:crosshair}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0}
+button{font:inherit;font-size:16px;background:#2b231d;color:inherit;border:1px solid #75614f;border-radius:8px;padding:8px 15px;min-height:42px;cursor:pointer}button:hover{border-color:var(--w)}button[aria-pressed=true]{background:var(--c);color:#0e2233;border-color:var(--c)}:focus-visible{outline:2px solid var(--w);outline-offset:2px}
+#say{min-height:3.2em;color:#f6efe4}@media(max-width:700px){.two{grid-template-columns:1fr}#say{min-height:0}}
+</style><main>
+<h1>The weather in a memory</h1>
+<p>This square is a small sheet of nerve cells learning songs. Some of it is cold. Paint more cold with your finger or mouse. The songs are learned that way, then the sheet warms up and sings them back.</p>
+<p>On the right, someone who was not there <b>only listens to the songs</b>, and draws where it must have been cold.</p>
+<div class="two"><section><h3>The day of learning (paint here)</h3><canvas id="cold" role="img" aria-label="Sheet of cells with cold patches in blue and the path of the chosen song"></canvas></section>
+<section><h3>What the listener works out from the songs</h3><canvas id="map" role="img" aria-label="Map of cold reconstructed from the songs"></canvas></section></div>
+<div class="row"><span>Songs learned</span><span id="ns"></span><button id="new">New weather</button><button id="clear">All warm</button></div>
+<p id="say" aria-live="polite"></p>
+<h2>Listen to one song</h2>
+<div class="row"><button id="pick">Another song</button><button data-p="0">The teacher</button><button data-p="1">As remembered</button><button data-p="2">Repaired by the listener</button></div>
+<p>Slowed three times so you can follow it. All three are set to the same total length, so what you hear is the rhythm. The remembered one rushes where its path crosses the cold.</p>
+<canvas id="bars" role="img" aria-label="Note lengths of the song: teacher, remembered, repaired"></canvas>
+<h2>How can a song know that?</h2>
+<p>Each step from one cell to the next can use many nerve fibres of different lengths. While the song is being learned, the fibres whose signals arrive exactly on time win. In the cold, signals are slow, so the <b>short</b> fibres win. After warming up, the short fibres are still there, and that part of the song runs too fast.</p>
+<p>MIT researchers cooled a song area in young zebra finches while they listened to their teacher. The birds later sang the song too fast. That is their discovery, and the fibre explanation is their model. They cooled the whole area evenly. The uneven cold and the listener are ours. A brief search found no earlier version, which does not prove there is none.</p>
+<h2>How can the listener know that?</h2>
+<p>They never hear the teacher. But the same note was learned in many places, and its copies should be equally long. Where they disagree, the places differ. Many songs crossing the sheet give enough disagreements to draw a map. Below is every copy of each note. Each row was one length once.</p>
+<canvas id="copies" role="img" aria-label="Lengths of all copies of each note, remembered and repaired"></canvas>
+<h2>What the listener can never know</h2>
+<p>If the whole sheet had been a little colder and the teacher a little slower, the songs would come out practically the same. So the right-hand map shows only which parts were colder than others, never how cold it was overall. And if no note is ever used twice, there is nothing to compare, and the listener learns nothing.</p>
+<h2>What is assumed</h2>
+<p>This is a toy, not a bird. Songs here travel as winding paths across the sheet, the listener knows those paths and recognises notes, and each note is sung with 2% random variation. Nobody has shown that real songs are laid out like this.</p>
+</main><script>// Muistin sää: songs learned by a sheet with cold patches, then read back as a map of the cold.
+(function(root){
+const G=12,TICK=2,CONTACTS=40,SIG=.35; // sheet cells per side; ms per hop; axon contacts per hop; learning window in ms
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const gauss=R=>Math.sqrt(-2*Math.log(1-R()))*Math.cos(2*Math.PI*R());
+const cell=(x,y)=>Math.min(G-1,Math.max(0,Math.floor(y*G)))*G+Math.min(G-1,Math.max(0,Math.floor(x*G)));
+// smooth cold patches; value = how many times slower axons are there (1 = normal warmth)
+function weather(seed,patches=3,depth=.3){const R=rng(seed),b=[];for(let i=0;i<patches;i++)b.push([R(),R(),.13+.1*R(),depth*(.6+.4*R())]);
+ const s=new Float64Array(G*G);for(let j=0;j<G*G;j++){const x=(j%G+.5)/G,y=(Math.floor(j/G)+.5)/G;let z=0;for(const [a,c,w,d] of b)z=Math.max(z,d*Math.exp(-((x-a)**2+(y-c)**2)/2/w/w));s[j]=1+z}return s}
+// One link. Contacts have built-in delays 1..3 ms. While taught, the cold stretches them by s and the song itself fixes
+// the interval TICK. Contacts arriving on time win. Returns the surviving [delay, weight] pairs.
+function learn(s,R,tick=TICK){const c=[];let sum=0;for(let i=0;i<CONTACTS;i++)c.push([1+2*R(),1/CONTACTS]);
+ for(let e=0;e<8;e++){sum=0;for(const k of c){k[1]*=1+Math.exp(-((s*k[0]-tick)**2)/2/SIG/SIG);sum+=k[1]}for(const k of c)k[1]/=sum}return c}
+// Warm playback of one link: summed synaptic potentials reach threshold th.
+function hop(c,th){const V=t=>{let v=0;for(const [d,w] of c)if(t>d){const u=(t-d)/.5;v+=w*u*Math.exp(1-u)}return v};
+ let t=.6;while(t<6&&V(t)<th)t+=.05;if(t>=6)return NaN;let a=t-.05,b=t;for(let i=0;i<12;i++){const m=(a+b)/2;V(m)<th?a=m:b=m}return b}
+let TH=0; // set once with no cold anywhere, so an ordinary memory plays at the taught speed. Never adjusted again.
+function threshold(){if(TH)return TH;const R=rng(99),L=[];for(let i=0;i<300;i++)L.push(learn(1,R));let a=.02,b=.6;for(let i=0;i<20;i++){const m=(a+b)/2;L.reduce((z,c)=>z+(hop(c,m)||9),0)/300<TICK?a=m:b=m}return TH=(a+b)/2}
+// alphabet: note lengths in ticks. songs: list of notes, each with the cells its links lie in.
+function repertoire(seed,{songs=24,notes=8,kinds=10}={}){const R=rng(seed+1000),len=[];for(let k=0;k<kinds;k++)len.push(20+Math.floor(50*R()));
+ const list=[];for(let i=0;i<songs;i++){let x=R(),y=R(),a=2*Math.PI*R();const S=[];
+  for(let n=0;n<notes;n++){const k=Math.floor(kinds*R()),pts=[];for(let j=0;j<len[k];j++){a+=.22*gauss(R);x+=.008*Math.cos(a);y+=.008*Math.sin(a);
+    if(x<0||x>1){x=Math.min(1,Math.max(0,x));a=Math.PI-a}if(y<0||y>1){y=Math.min(1,Math.max(0,y));a=-a}pts.push([x,y])}S.push({k,pts})}list.push(S)}
+ return{len,list,kinds}}
+// teach in the cold, warm up, sing. Returns sung length of every note in ms.
+function sing(rep,s,seed,jitter=.02,tick=TICK){const th=threshold(),R=rng(seed+2000);return rep.list.map(S=>S.map(n=>{let t=0;for(const [x,y] of n.pts)t+=hop(learn(s[cell(x,y)],R,tick),th);return t*(1+jitter*gauss(R))}))}
+function solve(A,b){const n=b.length;for(let i=0;i<n;i++){for(let j=0;j<=i;j++){let z=A[i][j];for(let k=0;k<j;k++)z-=A[i][k]*A[j][k];A[i][j]=i===j?Math.sqrt(Math.max(z,1e-14)):z/A[j][j]}}
+ const x=b.slice();for(let i=0;i<n;i++){for(let k=0;k<i;k++)x[i]-=A[i][k]*x[k];x[i]/=A[i][i]}for(let i=n-1;i>=0;i--){for(let k=i+1;k<n;k++)x[i]-=A[k][i]*x[k];x[i]/=A[i][i]}return x}
+function rows(rep,sung,use){const out=[];rep.list.forEach((S,i)=>{if(use&&!use(i))return;S.forEach((n,j)=>{const a=new Float64Array(G*G);for(const [x,y] of n.pts)a[cell(x,y)]+=1/n.pts.length;out.push({k:n.k,a,p:sung[i][j],song:i,n:n.pts.length})})});return out}
+// The reader. Knows: sung lengths, which notes are the same note, where each note was kept. Does not know: any original length, the cold.
+// log(sung) = L_k + log(mean of speed along the path). Smooth-map penalty. Overall scale is unknowable, so mean log speed is set to 0.
+function read(R,kinds,lam=.02){const M=G*G,N=M+kinds;let m=new Float64Array(M),L=new Float64Array(kinds);
+ const c=new Float64Array(kinds);for(const r of R){L[r.k]+=Math.log(r.p);c[r.k]++}for(let k=0;k<kinds;k++)L[k]=c[k]?L[k]/c[k]:0;
+ for(let it=0;it<5;it++){const A=Array.from({length:N},()=>new Float64Array(N)),b=new Float64Array(N);
+  for(const r of R){let z=0;const g=[];for(let j=0;j<M;j++)if(r.a[j]){const e=r.a[j]*Math.exp(m[j]);z+=e;g.push([j,e])}for(const q of g)q[1]/=z;g.push([M+r.k,1]);const d=Math.log(r.p)-L[r.k]-Math.log(z);
+   for(const [i,u] of g){b[i]+=u*d;for(const [j,v] of g)A[i][j]+=u*v}}
+  const link=(i,j)=>{const d=m[i]-m[j];A[i][i]+=lam;A[j][j]+=lam;A[i][j]-=lam;A[j][i]-=lam;b[i]-=lam*d;b[j]+=lam*d};
+  for(let j=0;j<M;j++){if(j%G<G-1)link(j,j+1);if(j<M-G)link(j,j+G)}
+  for(let i=0;i<N;i++)A[i][i]+=1e-7;
+  const x=solve(A,b);for(let j=0;j<M;j++)m[j]+=x[j];for(let k=0;k<kinds;k++)L[k]+=x[M+k];
+  let q=0;for(const v of m)q+=v/M;for(let j=0;j<M;j++)m[j]-=q;for(let k=0;k<kinds;k++)L[k]+=q}
+ return{m,L}}
+const corr=(a,b)=>{const n=a.length,A=a.reduce((x,y)=>x+y)/n,B=b.reduce((x,y)=>x+y)/n;let p=0,q=0,r=0;for(let i=0;i<n;i++){p+=(a[i]-A)*(b[i]-B);q+=(a[i]-A)**2;r+=(b[i]-B)**2}return p/Math.sqrt(q*r)};
+// how wrong is the rhythm: typical error of note lengths inside each song after the best single speed for that song
+function rhythm(R,fix){const by={};for(const r of R){let z=0;if(fix)for(let j=0;j<G*G;j++)z+=r.a[j]*Math.exp(fix[j]);else z=1;(by[r.song]=by[r.song]||[]).push(Math.log(r.p/z/r.n))}
+ let e=0,n=0;for(const v of Object.values(by)){const a=v.reduce((x,y)=>x+y)/v.length;for(const x of v){e+=(x-a)**2;n++}}return Math.sqrt(e/n)}
+const api={G,TICK,rng,cell,weather,learn,hop,threshold,repertoire,sing,rows,read,corr,rhythm};
+if(typeof module!=='undefined')module.exports=api;else root.Mem=api;
+})(typeof window!=='undefined'?window:this);
+</script><script>
+const $=q=>document.querySelector(q),G=Mem.G,PITCH=[262,294,330,392,440,523,587,659,784,880];let seed=1,songs=24,pick=0,s=Mem.weather(1),rep,sung,fit,R;
+function canvas(id,h){const c=$(id),w=c.clientWidth,r=devicePixelRatio||1,H=h||w;c.style.height=H+'px';c.width=w*r;c.height=H*r;const g=c.getContext('2d');g.scale(r,r);return[g,w,H]}
+function sheet(id,v){const[g,w]=canvas(id),o=document.createElement('canvas');o.width=o.height=G;const q=o.getContext('2d'),d=q.createImageData(G,G);
+ v.forEach((z,i)=>{const t=Math.max(0,Math.min(1,z));d.data.set([92-42*t,58+84*t,40+170*t,255],i*4)});q.putImageData(d,0,0);g.imageSmoothingQuality='high';g.drawImage(o,0,0,w,w);return[g,w]}
+function draw(){const mean=Array.from(s,Math.log).reduce((a,b)=>a+b)/G/G;
+ const [g,w]=sheet('#cold',Array.from(s,v=>(v-1)/.35));g.strokeStyle='#ffe3b8';g.lineWidth=2;g.lineJoin='round';g.beginPath();rep.list[pick].forEach((n,j)=>n.pts.forEach(([x,y],i)=>i||j?g.lineTo(x*w,y*w):g.moveTo(x*w,y*w)));g.stroke();
+ const lo=Math.min(...Array.from(fit.m,v=>-v));sheet('#map',Array.from(fit.m,v=>(-v-lo)/.3));bars();copies()}
+const fixed=r=>{let z=0;for(let j=0;j<G*G;j++)z+=r.a[j]*Math.exp(fit.m[j]);return r.p/z};
+function versions(){const q=R.filter(r=>r.song===pick),v=[q.map(r=>r.n),q.map(r=>r.p),q.map(fixed)],T=v[0].reduce((a,b)=>a+b)*Mem.TICK;return{k:q.map(r=>r.k),v:v.map(a=>{const z=a.reduce((x,y)=>x+y);return a.map(x=>x*T/z)})}}
+const col=k=>`hsl(${20+k*17} 55% 62%)`;
+function bars(){const[g,w]=canvas('#bars',150),V=versions();g.font='15px system-ui';['Teacher','Remembered','Repaired'].forEach((n,i)=>{g.fillStyle='#f6efe4';g.fillText(n,0,30+i*48);let x=105;const T=V.v[i].reduce((a,b)=>a+b),W=w-105;V.v[i].forEach((d,j)=>{const b=d/T*W;g.fillStyle=col(V.k[j]);g.fillRect(x,8+i*48,b-2,34);x+=b})})}
+function copies(){const[g,w]=canvas('#copies',330),K=rep.kinds,m=(w-60)/2;g.font='15px system-ui';g.fillStyle='#f6efe4';g.fillText('As remembered',0,16);g.fillText('Repaired',m+60,16);
+ for(let k=0;k<K;k++){const q=R.filter(r=>r.k===k),y=42+k*29;[r=>r.p,fixed].forEach((f,i)=>{const v=q.map(f),a=v.reduce((x,z)=>x+z,0)/v.length,x0=i*(m+60);g.strokeStyle='#4a3d33';g.beginPath();g.moveTo(x0,y);g.lineTo(x0+m,y);g.stroke();g.fillStyle=col(k);g.globalAlpha=.75;v.forEach(z=>{g.beginPath();g.arc(x0+m/2+Math.max(-.5,Math.min(.5,(z/a-1)/.5))*m,y,4.5,0,7);g.fill()});g.globalAlpha=1})}}
+let auto=true;function work(){rep=Mem.repertoire(seed,{songs});pick%=songs;sung=Mem.sing(rep,s,seed);R=Mem.rows(rep,sung);fit=Mem.read(R,rep.kinds);if(auto){let best=-1;for(let i=0;i<songs;i++){const e=Mem.rhythm(R.filter(q=>q.song===i));if(e>best){best=e;pick=i}}}draw();
+ const t=Array.from(s,v=>-Math.log(v)),cold=Math.max(...s)>1.03,a=100*Mem.rhythm(R),b=100*Mem.rhythm(R,fit.m);
+ $('#say').textContent=cold?`Match between the two maps: ${Mem.corr(Array.from(fit.m),t).toFixed(2)} (1 is perfect). Typical rhythm error in the songs: ${a.toFixed(1)}% as remembered, ${b.toFixed(1)}% after repair.`:'No cold, so there is nothing to find. Any faint shapes on the right come from the small random variation in singing.'}
+[6,12,24].forEach(n=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',n===songs);b.onclick=()=>{songs=n;document.querySelectorAll('#ns button').forEach(c=>c.setAttribute('aria-pressed',c===b));work()};b.style.marginRight='8px';$('#ns').append(b)});
+$('#new').onclick=()=>{seed++;auto=true;s=Mem.weather(seed);work()};$('#clear').onclick=()=>{s=new Float64Array(G*G).fill(1);work()};$('#pick').onclick=()=>{auto=false;pick=(pick+1)%songs;draw()};
+let down=false;const C=$('#cold');function brush(e){const b=C.getBoundingClientRect(),x=(e.clientX-b.left)/b.width,y=(e.clientY-b.top)/b.height;for(let j=0;j<G*G;j++){const d=((j%G+.5)/G-x)**2+((Math.floor(j/G)+.5)/G-y)**2;s[j]=Math.min(1.35,s[j]+.05*Math.exp(-d/.012))}sheet('#cold',Array.from(s,v=>(v-1)/.35))}
+C.onpointerdown=e=>{down=true;C.setPointerCapture(e.pointerId);brush(e)};C.onpointermove=e=>{if(down)brush(e)};C.onpointerup=C.onpointercancel=()=>{if(down){down=false;work()}};
+let ac,playing=[];document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ac=ac||new AudioContext();ac.resume();playing.forEach(o=>{try{o.stop()}catch{}});playing=[];const V=versions();let t=ac.currentTime+.08;V.v[b.dataset.p].forEach((d,j)=>{const T=d*3/1000,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=PITCH[V.k[j]];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.setValueAtTime(.16,t+T-.03);g.gain.linearRampToValueAtTime(0,t+T-.004);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+T);playing.push(o);t+=T})});
+let rz;onresize=()=>{clearTimeout(rz);rz=setTimeout(draw,150)};work();
+</script></html>
